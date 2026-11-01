@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import LoginAnalyticsMarker from "@/lib/analytics/LoginAnalyticsMarker";
 import { Toaster } from "@/components/ui/sonner";
 
-const inter = Inter({
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-inter-loaded",
+  variable: "--font-sans-loaded",
   display: "swap",
 });
 
@@ -21,8 +21,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#12181a" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0d0c" },
   ],
 };
 
@@ -31,7 +31,7 @@ const themeScript = `try{var t=localStorage.getItem("tripz-theme");var d=t?t==="
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`antialiased ${inter.variable}`}>
+    <html lang="vi" suppressHydrationWarning className={`antialiased ${sans.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

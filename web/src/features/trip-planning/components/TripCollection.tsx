@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Plane, Plus, Search, Users, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowDownUp, Plane, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { TripListItem } from "@/features/trip-planning/api/trip-model";
@@ -17,10 +16,9 @@ import {
 } from "@/features/trip-planning/api/trip-list-model";
 import {
   coverGradients,
+  dayAndMonth,
   formatDateRange,
-  roleText,
   statusLabels,
-  statusTone,
   tripCountdown,
   tripDays,
 } from "./trip-display";
@@ -35,8 +33,8 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 
 const sortLabels: Record<SortOrder, string> = { NEAREST: "Gần nhất", NEWEST: "Mới nhất" };
 
-/** Search, status filter, sort and paged card grid. Pure presentation over an already-loaded trip list. */
-export default function TripCollection({ trips, title = "Các hành trình của bạn" }: { trips: readonly TripListItem[]; title?: string }) {
+/** Search, status segments, sort and a paged card grid over an already-loaded trip list. */
+export default function TripCollection({ trips, title = "Hành trình của bạn" }: { trips: readonly TripListItem[]; title?: string }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [sort, setSort] = useState<SortOrder>("NEAREST");
@@ -58,29 +56,24 @@ export default function TripCollection({ trips, title = "Các hành trình của
 
   return (
     <section aria-labelledby="trip-list-title" className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="trip-list-title" className="text-title flex items-center gap-2 whitespace-nowrap">
-          {title}
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-muted-foreground">
-            {filtered.length}
-          </span>
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h2 id="trip-list-title" className="text-title">{title}</h2>
         <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-          <label className="relative min-w-0 sm:w-56 xl:w-64">
+          <label className="relative min-w-0 sm:w-56">
             <span className="sr-only">Tìm hành trình</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm hành trình"
-              className="pl-9 pr-9"
+              className="rounded-full bg-secondary pl-10 pr-9 shadow-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Xóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -88,39 +81,41 @@ export default function TripCollection({ trips, title = "Các hành trình của
           </label>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            className="justify-start rounded-full bg-secondary sm:justify-center"
             onClick={() => setSort((value) => (value === "NEAREST" ? "NEWEST" : "NEAREST"))}
             aria-label={`Sắp xếp: ${sortLabels[sort]}. Nhấn để đổi`}
           >
-            Sắp xếp: {sortLabels[sort]}
+            <ArrowDownUp className="size-4" aria-hidden="true" />
+            {sortLabels[sort]}
           </Button>
         </div>
       </div>
 
-      <div role="group" aria-label="Lọc hành trình" className="scroll-x -mx-1 flex gap-2 px-1 pb-1">
-        {statusFilters.map((item) => {
-          const active = status === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStatus(item.id)}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${
-                active
-                  ? "border-transparent bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
-              }`}
-            >
-              {item.label}
-              <span className={`text-xs ${active ? "opacity-80" : "text-muted-foreground"}`}>{countByStatus(trips, item.id)}</span>
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Lọc hành trình" className="scroll-x -mx-1 px-1 pb-1">
+        <div className="inline-flex gap-1 rounded-full bg-secondary p-1">
+          {statusFilters.map((item) => {
+            const active = status === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatus(item.id)}
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  active ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+                <span className="text-xs text-muted-foreground">{countByStatus(trips, item.id)}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed px-6 py-12 text-center">
           <Search className="size-6 text-muted-foreground" aria-hidden="true" />
           <h3 className="font-semibold">Không tìm thấy hành trình phù hợp</h3>
           <p className="max-w-sm text-sm text-muted-foreground">Thử đổi từ khóa hoặc bỏ bộ lọc để xem tất cả hành trình.</p>
@@ -134,6 +129,9 @@ export default function TripCollection({ trips, title = "Các hành trình của
                 <TripCard trip={trip} index={index} today={today} />
               </li>
             ))}
+            <li className="min-w-0">
+              <NewTripCard />
+            </li>
           </ul>
           {filtered.length > visible.length && (
             <div className="flex justify-center">
@@ -149,44 +147,67 @@ export default function TripCollection({ trips, title = "Các hành trình của
 }
 
 function TripCard({ trip, index, today }: { trip: TripListItem; index: number; today: string }) {
+  const start = dayAndMonth(trip.startDate);
+
   return (
     <Link
       href={`/planner/${trip.id}`}
-      className="group surface flex h-full min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-float focus-visible:shadow-float"
+      className="group surface flex h-full min-w-0 flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-float focus-visible:shadow-float"
     >
-      <div
-        aria-hidden="true"
-        className={`relative aspect-[16/7] bg-gradient-to-br ${coverGradients[index % coverGradients.length]}`}
-      >
-        <span className="absolute bottom-2 left-3 text-4xl font-bold text-white/60">{String(index + 1).padStart(2, "0")}</span>
-        <Plane className="absolute right-3 top-3 size-5 text-white/70" />
+      <div className={`relative aspect-[4/3] bg-gradient-to-br ${coverGradients[index % coverGradients.length]}`}>
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+          <span
+            aria-hidden="true"
+            className={`size-1.5 rounded-full ${trip.status === "ONGOING" ? "bg-brand" : "bg-white/70"}`}
+          />
+          {trip.status === "PLANNING" || trip.status === "ONGOING" ? tripCountdown(trip, today) : statusLabels[trip.status]}
+        </span>
+        <h3 className="absolute inset-x-4 bottom-3 line-clamp-2 break-words text-xl font-bold leading-tight text-white">
+          {trip.title}
+        </h3>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className={statusTone[trip.status]}>{statusLabels[trip.status]}</Badge>
-          <span className="text-xs text-muted-foreground">{tripCountdown(trip, today)}</span>
-        </div>
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug">{trip.title}</h3>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">{formatDateRange(trip.startDate, trip.endDate)}</span>
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <Users className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{tripDays(trip)} ngày · {roleText(trip)}</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <p className="truncate text-center text-xs text-muted-foreground">{formatDateRange(trip.startDate, trip.endDate)}</p>
+        <dl className="mt-auto grid grid-cols-3 gap-2 border-t pt-3 text-center">
+          <Stat label="Ngày" value={String(tripDays(trip))} />
+          <Stat label="Khởi hành" value={`${start.day} ${start.month}`} />
+          <Stat label="Vai trò" value={trip.role === "OWNER" ? "Chủ" : trip.permission === "EDIT" ? "Sửa" : "Xem"} />
+        </dl>
       </div>
+    </Link>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dd className="truncate text-base font-bold tabular-nums">{value}</dd>
+      <dt className="eyebrow mt-1.5 truncate">{label}</dt>
+    </div>
+  );
+}
+
+function NewTripCard() {
+  return (
+    <Link
+      href="/planner/new"
+      className="flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed p-6 text-center text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+    >
+      <span className="grid size-12 place-items-center rounded-full bg-foreground text-background">
+        <Plus className="size-5" aria-hidden="true" />
+      </span>
+      <span className="font-semibold text-foreground">Hành trình mới</span>
+      <span className="text-sm">Lên kế hoạch một chuyến đi từ đầu</span>
     </Link>
   );
 }
 
 export function EmptyTrips() {
   return (
-    <section className="surface flex flex-col items-center gap-3 px-6 py-[clamp(2.5rem,7vw,4.5rem)] text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary-ink">
+    <section className="surface flex flex-col items-center gap-3 rounded-3xl px-6 py-[clamp(2.5rem,7vw,4.5rem)] text-center">
+      <span className="grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand-ink">
         <Plane className="size-7" aria-hidden="true" />
       </span>
       <h2 className="text-title">Chưa có hành trình nào</h2>

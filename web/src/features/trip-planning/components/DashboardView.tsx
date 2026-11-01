@@ -2,18 +2,16 @@
 
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { ArrowRight, CalendarCheck, CalendarDays, Clock, Compass, Map, Plus, Route, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Compass, Map, Users } from "lucide-react";
 import FeedbackState from "@/components/ui/FeedbackState";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { selectTrips, todayIso } from "@/features/trip-planning/api/trip-list-model";
 import type { TripListItem } from "@/features/trip-planning/api/trip-model";
 import { useTripList } from "@/features/trip-planning/hooks/useTripList";
 import TripCollection, { EmptyTrips } from "./TripCollection";
-import { formatDate, roleText, statusLabels, tripCountdown, tripDays, tripProgress } from "./trip-display";
+import { coverGradients, dayAndMonth, daysUntilStart, roleText, tripCountdown, tripDays, tripProgress } from "./trip-display";
 
-/** Dashboard: greeting, headline numbers, the trip to focus on now, then the full collection. */
+/** Dashboard: the trip to focus on, headline numbers, then the full collection and a side rail. */
 export default function DashboardView() {
   const { state, reload } = useTripList();
   const trips = state.kind === "content" ? state.trips : null;
@@ -31,21 +29,7 @@ export default function DashboardView() {
 
   return (
     <div className="page-container page-stack py-[var(--space-section)]">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-primary-ink">Bản đồ hành trình</p>
-          <h1 className="text-display mt-1">Chào mừng trở lại, cùng đi tiếp nhé.</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Lịch trình, những điểm dừng và người đồng hành của bạn đều ở đây.
-          </p>
-        </div>
-        <Button asChild size="lg" className="w-full shrink-0 sm:w-auto">
-          <Link href="/planner/new">
-            <Plus aria-hidden="true" />
-            Tạo hành trình
-          </Link>
-        </Button>
-      </header>
+      <h1 className="sr-only">Tổng quan hành trình</h1>
 
       {state.kind === "loading" && <DashboardSkeleton />}
 
@@ -62,15 +46,15 @@ export default function DashboardView() {
       {state.kind === "content" && state.trips.length === 0 && <EmptyTrips />}
 
       {trips && trips.length > 0 && (
-        <div className="grid min-w-0 gap-[var(--space-section)] xl:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+        <div className="grid min-w-0 items-start gap-[var(--space-section)] xl:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]">
           <div className="page-stack min-w-0">
-            <Stats trips={trips} today={today} />
             {spotlight && <Spotlight trip={spotlight} today={today} />}
+            <Stats trips={trips} today={today} />
             <TripCollection trips={trips} />
           </div>
-          <aside aria-label="Công cụ hành trình" className="page-stack min-w-0 xl:self-start">
-            <QuickLinks />
+          <aside aria-label="Công cụ hành trình" className="page-stack min-w-0">
             <WorldClock />
+            <QuickLinks />
           </aside>
         </div>
       )}
@@ -78,99 +62,125 @@ export default function DashboardView() {
   );
 }
 
-function Stats({ trips, today }: { trips: readonly TripListItem[]; today: string }) {
-  const active = trips.filter((trip) => trip.status === "ONGOING").length;
-  const upcoming = trips.filter((trip) => trip.status === "PLANNING" && trip.endDate >= today).length;
-  const totalDays = trips.reduce((sum, trip) => sum + tripDays(trip), 0);
-
-  const items = [
-    { label: "Tổng hành trình", value: trips.length, icon: Map },
-    { label: "Đang trên đường", value: active, icon: Route },
-    { label: "Sắp khởi hành", value: upcoming, icon: CalendarCheck },
-    { label: "Tổng số ngày đi", value: totalDays, icon: CalendarDays },
-  ];
-
-  return (
-    <section aria-label="Tổng quan hành trình" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {items.map(({ label, value, icon: Icon }) => (
-        <div key={label} className="surface flex min-w-0 items-center gap-3 p-3 sm:p-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink">
-            <Icon className="size-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-2xl font-bold leading-none tabular-nums">{value}</p>
-            <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{label}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 function Spotlight({ trip, today }: { trip: TripListItem; today: string }) {
   const ongoing = trip.status === "ONGOING";
   const progress = tripProgress(trip, today);
+  const start = dayAndMonth(trip.startDate);
+  const end = dayAndMonth(trip.endDate);
+  const until = daysUntilStart(trip, today);
 
   return (
     <section
       aria-label="Hành trình nổi bật"
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[oklch(0.74_0.15_50)] p-[clamp(1.25rem,0.8rem+2vw,2rem)] text-primary-foreground shadow-card"
+      className={`relative isolate flex min-h-[clamp(19rem,38vw,30rem)] flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-br p-[clamp(0.875rem,0.5rem+1.6vw,1.75rem)] shadow-card ${coverGradients[0]}`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-10 size-48 rounded-full bg-white/25 blur-2xl"
-      />
-      <div className="relative flex flex-col gap-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-primary-foreground/15 text-primary-foreground">
-            {ongoing ? "Đang khám phá" : "Hành trình sắp tới"}
-          </Badge>
-          <span className="text-sm font-medium opacity-90">{tripCountdown(trip, today)}</span>
-        </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm opacity-80">Hành trình nổi bật</p>
-            <h2 className="text-display mt-1 line-clamp-2 break-words">{trip.title}</h2>
-          </div>
-          <Button asChild size="lg" variant="secondary" className="w-full shrink-0 md:w-auto">
-            <Link href={`/planner/${trip.id}`}>
-              Mở hành trình
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
+      <div className="flex items-start justify-between gap-3">
+        <span className="inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${ongoing ? "bg-brand" : "bg-white/70"}`} />
+          {ongoing ? "Đang trên đường" : "Sắp tới"} · {tripCountdown(trip, today)}
+        </span>
+        <Link
+          href={`/planner/${trip.id}`}
+          aria-label={`Mở hành trình ${trip.title}`}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition-colors hover:bg-black/65"
+        >
+          <ArrowUpRight className="size-5" aria-hidden="true" />
+        </Link>
+      </div>
 
-        {ongoing && (
-          <div>
-            <div
-              role="progressbar"
-              aria-label="Tiến độ chuyến đi"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress}
-              className="h-2 overflow-hidden rounded-full bg-primary-foreground/20"
-            >
-              <div className="h-full rounded-full bg-primary-foreground" style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-        )}
+      <div className="flex min-w-0 flex-col gap-4">
+        <h2 className="line-clamp-2 break-words text-[clamp(2rem,1rem+4.2vw,4.25rem)] font-extrabold leading-[1.12] tracking-tight text-white">
+          {trip.title}
+        </h2>
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-          {[
-            ["Khởi hành", formatDate(trip.startDate)],
-            ["Thời lượng", `${tripDays(trip)} ngày`],
-            ["Trạng thái", statusLabels[trip.status]],
-            ["Vai trò", roleText(trip)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-0 rounded-xl bg-primary-foreground/10 px-3 py-2.5">
-              <dt className="text-xs opacity-75">{label}</dt>
-              <dd className="mt-0.5 truncate text-sm font-semibold">{value}</dd>
-            </div>
-          ))}
+        <dl className="grid grid-cols-2 gap-x-2 gap-y-4 rounded-2xl bg-card/90 p-4 text-card-foreground backdrop-blur lg:grid-cols-4 lg:gap-0 lg:p-5">
+          <PassCell label="Vai trò">
+            <span className="text-sm font-semibold">{roleText(trip)}</span>
+          </PassCell>
+          <PassCell label="Ngày đi" className="col-span-2 md:col-span-1">
+            <span className="flex items-baseline justify-center gap-2 whitespace-nowrap tabular-nums">
+              <span className="text-2xl font-bold">{start.day}</span>
+              <span className="text-xs text-muted-foreground">{start.month}</span>
+              <span aria-hidden="true" className="text-muted-foreground">→</span>
+              <span className="text-2xl font-bold">{end.day}</span>
+              <span className="text-xs text-muted-foreground">{end.month}</span>
+            </span>
+          </PassCell>
+          <PassCell label={ongoing ? "Tiến độ" : "Khởi hành sau"}>
+            {ongoing ? (
+              <span className="flex w-full max-w-40 items-center gap-2">
+                <span
+                  role="progressbar"
+                  aria-label="Tiến độ chuyến đi"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                  className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"
+                >
+                  <span className="block h-full rounded-full bg-brand" style={{ width: `${progress}%` }} />
+                </span>
+                <span className="text-sm font-bold tabular-nums">{progress}%</span>
+              </span>
+            ) : (
+              <span className="text-2xl font-bold tabular-nums">
+                {until} <span className="text-xs font-medium text-muted-foreground">ngày</span>
+              </span>
+            )}
+          </PassCell>
+          <PassCell label="Thời lượng">
+            <span className="text-2xl font-bold tabular-nums">
+              {tripDays(trip)} <span className="text-xs font-medium text-muted-foreground">ngày</span>
+            </span>
+          </PassCell>
         </dl>
       </div>
     </section>
+  );
+}
+
+function PassCell({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`flex min-w-0 flex-col items-center justify-center gap-2 text-center lg:border-l lg:border-dashed lg:first:border-l-0 ${className}`}>
+      <dt className="eyebrow">{label}</dt>
+      <dd className="flex min-h-8 w-full items-center justify-center">{children}</dd>
+    </div>
+  );
+}
+
+function Stats({ trips, today }: { trips: readonly TripListItem[]; today: string }) {
+  const active = trips.filter((trip) => trip.status === "ONGOING").length;
+  const upcoming = trips.filter((trip) => trip.status === "PLANNING" && trip.endDate >= today).length;
+  const done = trips.filter((trip) => trip.status === "COMPLETED").length;
+  const totalDays = trips.reduce((sum, trip) => sum + tripDays(trip), 0);
+
+  return (
+    <section aria-label="Tổng quan hành trình" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatCard dark label="Đang trên đường" value={active} hint={`${upcoming} chuyến sắp khởi hành`} />
+      <StatCard label="Tổng hành trình" value={trips.length} hint={`${done} đã hoàn thành`} />
+      <StatCard label="Số ngày đã lên kế hoạch" value={totalDays} unit="ngày" hint="trên mọi hành trình" />
+      <StatCard label="Sắp khởi hành" value={upcoming} hint="hành trình phía trước" />
+    </section>
+  );
+}
+
+function StatCard({ label, value, unit, hint, dark }: { label: string; value: number; unit?: string; hint: string; dark?: boolean }) {
+  return (
+    <div
+      className={`flex min-h-36 min-w-0 flex-col justify-between gap-3 rounded-3xl border p-4 shadow-card sm:p-5 ${
+        dark ? "border-transparent bg-foreground text-background" : "bg-card"
+      }`}
+    >
+      <p className={`eyebrow ${dark ? "!text-background/70" : ""}`}>{label}</p>
+      <div>
+        <p className="text-[clamp(1.75rem,1.2rem+1.6vw,2.5rem)] font-bold leading-none tabular-nums">
+          {value}
+          {unit && <span className={`ml-1.5 text-sm font-medium ${dark ? "text-background/70" : "text-muted-foreground"}`}>{unit}</span>}
+        </p>
+        <p className={`mt-2 text-xs ${dark ? "text-background/70" : "text-muted-foreground"}`}>{hint}</p>
+      </div>
+    </div>
   );
 }
 
@@ -181,16 +191,16 @@ function QuickLinks() {
     { href: "/profile/collections", label: "Bộ sưu tập của bạn", icon: Map },
   ];
   return (
-    <section className="surface p-4">
-      <h2 className="mb-2 px-1 text-sm font-semibold">Lối tắt</h2>
+    <section className="surface rounded-3xl p-5">
+      <h2 className="eyebrow mb-3">Lối tắt</h2>
       <ul className="flex flex-col gap-1">
         {links.map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm transition-colors hover:bg-accent"
+              className="flex min-h-12 items-center gap-3 rounded-2xl px-2 text-sm font-medium transition-colors hover:bg-accent"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary">
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -221,19 +231,22 @@ function WorldClock() {
   const now = useSyncExternalStore(subscribeClock, clockNow, () => 0);
 
   return (
-    <section className="surface p-4" aria-label="Giờ các nơi">
-      <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-semibold">
-        <Clock className="size-4" aria-hidden="true" />
+    <section className="surface rounded-3xl p-5" aria-label="Giờ các nơi">
+      <h2 className="eyebrow mb-3 flex items-center gap-2">
+        <Clock className="size-3.5" aria-hidden="true" />
         Giờ các nơi
       </h2>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col">
         {zones.map(({ city, zone, offset }) => (
-          <li key={zone} className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-2">
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{city}</span>
+          <li key={zone} className="flex min-h-14 items-center gap-3 border-b border-dashed py-2 last:border-b-0">
+            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold">
+              {city[0]}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{city}</span>
               <span className="block text-xs text-muted-foreground">{offset}</span>
             </span>
-            <span className="text-lg font-semibold tabular-nums" suppressHydrationWarning>
+            <span className="text-xl font-bold tabular-nums" suppressHydrationWarning>
               {now
                 ? new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zone }).format(now)
                 : "--:--"}
@@ -248,15 +261,15 @@ function WorldClock() {
 function DashboardSkeleton() {
   return (
     <div className="page-stack" aria-busy="true" aria-label="Đang tải hành trình">
+      <Skeleton className="min-h-[clamp(19rem,38vw,30rem)] rounded-3xl" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[4.5rem] rounded-2xl" />
+          <Skeleton key={i} className="h-36 rounded-3xl" />
         ))}
       </div>
-      <Skeleton className="h-56 rounded-2xl" />
       <div className="auto-grid">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="aspect-[4/3] rounded-2xl" />
+          <Skeleton key={i} className="aspect-[4/3] rounded-3xl" />
         ))}
       </div>
     </div>

@@ -26,6 +26,8 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** Account-level group: shown in the account menu instead of the main navigation. */
+  account?: boolean;
   label: string;
   items: NavItem[];
 }
@@ -62,6 +64,7 @@ export const travelerShell: ShellConfig = {
     },
     {
       label: "Tài khoản",
+      account: true,
       items: [
         { label: "Hồ sơ", href: "/profile", icon: UserRound, exact: true },
         { label: "Bộ sưu tập", href: "/profile/collections", icon: FolderHeart },
@@ -87,6 +90,7 @@ export const partnerShell: ShellConfig = {
     },
     {
       label: "Tài khoản",
+      account: true,
       items: [{ label: "Thanh toán", href: "/partner/billing", icon: CreditCard }],
     },
   ],

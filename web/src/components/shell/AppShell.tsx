@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Compass, LogOut, Menu, Moon, MoreHorizontal, Plus, Sun } from "lucide-react";
+import { ChevronDown, Compass, LogOut, Moon, MoreHorizontal, Plus, Sun } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { adminShell, currentItem, partnerShell, travelerShell, type ShellConfig } from "./nav-config";
+import {
+  adminShell,
+  currentItem,
+  partnerShell,
+  travelerShell,
+  type NavItem,
+  type ShellConfig,
+} from "./nav-config";
 
 export type ShellVariant = "traveler" | "partner" | "admin";
 
@@ -40,66 +47,58 @@ function initials(email?: string) {
   return (name.slice(0, 2) || "T").toUpperCase();
 }
 
-function Brand({ config, onNavigate }: { config: ShellConfig; onNavigate?: () => void }) {
+/** Main navigation = every group except the account group, which lives in the account menu. */
+function splitNav(config: ShellConfig) {
+  const main: NavItem[] = config.groups.filter((group) => !group.account).flatMap((group) => group.items);
+  const account: NavItem[] = config.groups.filter((group) => group.account).flatMap((group) => group.items);
+  return { main, account };
+}
+
+function Brand({ config }: { config: ShellConfig }) {
   return (
     <Link
       href="/"
-      onClick={onNavigate}
-      className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`Tripz, ${config.area}`}
+      className="flex min-w-0 items-center gap-2.5 rounded-xl py-1 pr-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground text-background">
         <Compass className="size-5" aria-hidden="true" />
       </span>
-      <span className="grid min-w-0 leading-tight">
-        <span className="truncate text-sm font-semibold">Tripz</span>
-        <span className="truncate text-xs text-muted-foreground">{config.area}</span>
-      </span>
+      <span className="truncate text-lg font-bold tracking-tight">Tripz</span>
     </Link>
   );
 }
 
-/** Grouped navigation. Only the longest matching item is selected, so nested routes never highlight two entries. */
-function NavList({ config, pathname, onNavigate }: { config: ShellConfig; pathname: string; onNavigate?: () => void }) {
+/** The centred "pill" navigation. Icons only below lg except for the current page, so it never overflows. */
+function PillNav({ config }: { config: ShellConfig }) {
+  const pathname = usePathname() || "";
+  const { main } = splitNav(config);
   const selected = currentItem(pathname, config);
 
   return (
-    <nav aria-label={`Điều hướng ${config.area.toLowerCase()}`} className="flex flex-col gap-1">
-      {config.groups.map((group, index) => (
-        <div key={group.label} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
-          <p
-            className={`px-3 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground ${
-              index === 0 ? "pt-1" : "pt-4"
-            }`}
-          >
-            {group.label}
-          </p>
-          {group.items.map((item) => {
-            const active = selected?.href === item.href;
-            return (
+    <nav aria-label={`Điều hướng ${config.area.toLowerCase()}`} className="hidden min-w-0 justify-center md:flex">
+      <ul className="scroll-x flex max-w-full items-center gap-1 rounded-2xl border bg-secondary/70 p-1">
+        {main.map((item) => {
+          const active = selected?.href === item.href;
+          return (
+            <li key={item.href} className="shrink-0">
               <Link
-                key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={onNavigate}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
+                title={item.label}
+                className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
                   active
-                    ? "bg-primary-soft font-semibold text-primary-soft-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    ? "bg-card text-foreground shadow-card"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-lg ${
-                    active ? "bg-primary text-primary-foreground" : "bg-secondary"
-                  }`}
-                >
-                  <item.icon className="size-4" aria-hidden="true" />
-                </span>
-                <span className="truncate">{item.label}</span>
+                <item.icon className="size-4 shrink-0" aria-hidden="true" />
+                <span className={active ? "inline" : "sr-only lg:not-sr-only"}>{item.label}</span>
               </Link>
-            );
-          })}
-        </div>
-      ))}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
@@ -120,7 +119,7 @@ function ThemeToggle() {
       type="button"
       variant="ghost"
       size="icon"
-      className="size-10 text-muted-foreground"
+      className="size-10 rounded-full text-muted-foreground"
       aria-label="Đổi giao diện sáng/tối"
       onClick={toggle}
     >
@@ -130,31 +129,40 @@ function ThemeToggle() {
   );
 }
 
-function AccountMenu({ user }: { user?: ShellUser }) {
+function AccountMenu({ user, items }: { user?: ShellUser; items: NavItem[] }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label="Menu tài khoản"
-          className="flex min-h-10 items-center gap-2 rounded-xl px-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent sm:px-2"
+          className="flex min-h-10 items-center gap-2 rounded-full py-1 pl-1 pr-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent lg:pr-3"
         >
           <Avatar className="size-8">
-            <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+            <AvatarFallback className="bg-foreground text-xs font-semibold text-background">
               {initials(user?.email)}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-40 truncate text-muted-foreground md:inline">{user?.email ?? "Tài khoản"}</span>
-          <ChevronDown className="hidden size-4 text-muted-foreground md:block" aria-hidden="true" />
+          <span className="hidden max-w-36 truncate font-medium lg:inline">{user?.email?.split("@")[0] ?? "Tài khoản"}</span>
+          <ChevronDown className="hidden size-4 text-muted-foreground lg:block" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-56">
+      <DropdownMenuContent align="end" className="min-w-60 rounded-2xl p-1.5">
         <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
           {user?.email ?? "Tài khoản"}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {items.map((item) => (
+          <DropdownMenuItem key={item.href} asChild className="min-h-10 rounded-xl">
+            <Link href={item.href}>
+              <item.icon aria-hidden="true" />
+              {item.label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+        {items.length > 0 && <DropdownMenuSeparator />}
         <form action="/auth/signout" method="post">
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild className="min-h-10 rounded-xl">
             <button type="submit" className="w-full cursor-pointer">
               <LogOut aria-hidden="true" />
               Đăng xuất
@@ -166,66 +174,34 @@ function AccountMenu({ user }: { user?: ShellUser }) {
   );
 }
 
-function TopBar({ config, user, onOpenNav }: { config: ShellConfig; user?: ShellUser; onOpenNav: () => void }) {
-  const pathname = usePathname() || "";
-  const page = currentItem(pathname, config);
+function TopBar({ config, user }: { config: ShellConfig; user?: ShellUser }) {
+  const { account } = splitNav(config);
 
   return (
-    <header className="sticky top-0 z-30 flex h-nav items-center gap-2 border-b bg-background/85 px-3 pt-safe backdrop-blur-md sm:gap-3 sm:px-5">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-10 shrink-0 lg:hidden"
-        aria-label="Mở điều hướng"
-        onClick={onOpenNav}
-      >
-        <Menu aria-hidden="true" />
-      </Button>
-
-      <div className="hidden min-w-0 shrink-0 lg:block lg:w-[calc(var(--sidebar-w)-1.25rem)]">
+    <header className="sticky top-0 z-30 border-b bg-background/85 pt-safe backdrop-blur-md">
+      <div className="mx-auto grid h-nav w-full max-w-[var(--content-max)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-[var(--space-page)]">
         <Brand config={config} />
-      </div>
-
-      <nav aria-label="Vị trí hiện tại" className="min-w-0 flex-1 text-sm">
-        <ol className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-          <li className="hidden shrink-0 sm:block">{config.rootLabel}</li>
-          {page && (
-            <>
-              <li aria-hidden="true" className="hidden shrink-0 sm:block">/</li>
-              <li aria-current="page" className="truncate font-medium text-foreground">{page.label}</li>
-            </>
-          )}
-        </ol>
-      </nav>
-
-      <div className="flex shrink-0 items-center gap-1">
-        {config.action && (
-          <Button asChild size="sm" className="h-10 rounded-xl">
-            <Link href={config.action.href} aria-label={config.action.label}>
-              <Plus aria-hidden="true" />
-              <span className="hidden sm:inline">{config.action.label}</span>
-            </Link>
-          </Button>
-        )}
-        <ThemeToggle />
-        <AccountMenu user={user} />
+        <PillNav config={config} />
+        <div className="col-start-3 flex items-center gap-1">
+          <ThemeToggle />
+          <AccountMenu user={user} items={account} />
+        </div>
       </div>
     </header>
   );
 }
 
-/** Bottom tab bar for phones and small tablets: the first four destinations plus a "more" drawer. */
+/** Bottom tab bar for phones: the first four destinations plus a "more" sheet with everything. */
 function BottomNav({ config, onMore }: { config: ShellConfig; onMore: () => void }) {
   const pathname = usePathname() || "";
-  const items = config.groups.flatMap((group) => group.items);
+  const { main } = splitNav(config);
   const selected = currentItem(pathname, config);
-  const shown = items.slice(0, 4);
+  const shown = main.slice(0, 4);
 
   return (
     <nav
       aria-label="Điều hướng nhanh"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-safe backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-safe backdrop-blur-md md:hidden"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {shown.map((item) => {
@@ -236,10 +212,12 @@ function BottomNav({ config, onMore }: { config: ShellConfig; onMore: () => void
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] font-medium ${
-                  active ? "text-primary-ink" : "text-muted-foreground"
+                  active ? "text-foreground" : "text-muted-foreground"
                 }`}
               >
-                <item.icon className="size-5" aria-hidden="true" />
+                <span className={`grid h-7 w-12 place-items-center rounded-full ${active ? "bg-brand-soft text-brand-ink" : ""}`}>
+                  <item.icon className="size-5" aria-hidden="true" />
+                </span>
                 <span className="max-w-full truncate">{item.label}</span>
               </Link>
             </li>
@@ -251,7 +229,9 @@ function BottomNav({ config, onMore }: { config: ShellConfig; onMore: () => void
             onClick={onMore}
             className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] font-medium text-muted-foreground"
           >
-            <MoreHorizontal className="size-5" aria-hidden="true" />
+            <span className="grid h-7 w-12 place-items-center">
+              <MoreHorizontal className="size-5" aria-hidden="true" />
+            </span>
             <span>Thêm</span>
           </button>
         </li>
@@ -260,16 +240,57 @@ function BottomNav({ config, onMore }: { config: ShellConfig; onMore: () => void
   );
 }
 
+/** Everything in the shell for phones: all destinations in one bottom sheet. */
+function MoreSheet({ config, open, onOpenChange }: { config: ShellConfig; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const pathname = usePathname() || "";
+  const selected = currentItem(pathname, config);
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-3xl p-4 pb-safe">
+        <SheetTitle className="mb-1">Điều hướng</SheetTitle>
+        <SheetDescription className="sr-only">Tất cả trang của {config.area.toLowerCase()}</SheetDescription>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {config.groups.map((group) => (
+            <div key={group.label} role="group" aria-label={group.label} className="py-2">
+              <p className="eyebrow px-2 pb-2">{group.label}</p>
+              <ul className="grid grid-cols-2 gap-2">
+                {group.items.map((item) => {
+                  const active = selected?.href === item.href;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => onOpenChange(false)}
+                        className={`flex min-h-12 items-center gap-2.5 rounded-xl border px-3 text-sm font-medium ${
+                          active ? "bg-brand-soft text-foreground" : "bg-card"
+                        }`}
+                      >
+                        <item.icon className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 /**
  * One responsive shell for traveler, partner and admin.
- * - lg and up: sticky top bar + sticky sidebar column + scrolling content.
- * - below lg: top bar, drawer navigation and a bottom tab bar.
+ * - md and up: sticky top bar with a centred pill navigation and the account menu.
+ * - below md: slim top bar, bottom tab bar and a "more" sheet.
  * Nothing here depends on a fixed viewport width or height.
  */
 export default function AppShell({ variant, user, children }: AppShellProps) {
   const config = configs[variant];
-  const pathname = usePathname() || "";
-  const [navOpen, setNavOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -279,41 +300,28 @@ export default function AppShell({ variant, user, children }: AppShellProps) {
       >
         Bỏ qua đến nội dung chính
       </a>
-      <TopBar config={config} user={user} onOpenNav={() => setNavOpen(true)} />
+      <TopBar config={config} user={user} />
+      <MoreSheet config={config} open={moreOpen} onOpenChange={setMoreOpen} />
 
-      <Sheet open={navOpen} onOpenChange={setNavOpen}>
-        <SheetContent side="left" className="w-[min(20rem,88vw)] gap-0 p-3">
-          <SheetTitle className="sr-only">Điều hướng {config.area.toLowerCase()}</SheetTitle>
-          <SheetDescription className="sr-only">Danh sách trang của {config.area.toLowerCase()}</SheetDescription>
-          <div className="mb-3">
-            <Brand config={config} onNavigate={() => setNavOpen(false)} />
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <NavList config={config} pathname={pathname} onNavigate={() => setNavOpen(false)} />
-          </div>
-        </SheetContent>
-      </Sheet>
+      <main id="main-content" tabIndex={-1} className="flex min-w-0 flex-col pb-24 outline-none md:pb-28">
+        {children}
+      </main>
 
-      <div className="lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)]">
-        <aside
-          aria-label="Thanh bên"
-          className="sticky top-nav hidden h-[calc(100dvh-var(--nav-h))] overflow-y-auto p-3 lg:block"
+      {config.action && (
+        <Button
+          asChild
+          size="lg"
+          aria-label={config.action.label}
+          className="fixed right-[var(--space-page)] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 size-12 rounded-full p-0 shadow-float sm:w-auto sm:px-5 md:bottom-6 [@media(max-height:32rem)]:w-12 [@media(max-height:32rem)]:px-0"
         >
-          <div className="surface p-2">
-            <NavList config={config} pathname={pathname} />
-          </div>
-        </aside>
+          <Link href={config.action.href}>
+            <Plus aria-hidden="true" />
+            <span className="hidden sm:inline [@media(max-height:32rem)]:hidden">{config.action.label}</span>
+          </Link>
+        </Button>
+      )}
 
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="flex min-w-0 flex-col pb-20 outline-none lg:pb-0"
-        >
-          {children}
-        </main>
-      </div>
-
-      <BottomNav config={config} onMore={() => setNavOpen(true)} />
+      <BottomNav config={config} onMore={() => setMoreOpen(true)} />
     </div>
   );
 }
