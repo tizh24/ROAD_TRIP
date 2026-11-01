@@ -72,12 +72,26 @@ export function tripProgress(trip: TripListItem, today: string) {
 }
 
 /**
- * Muted cover gradients (the trip list API carries no photos), rotated by position.
- * Low chroma keeps them calm; a dark scrim over the bottom keeps white titles readable.
+ * Richer cover art: layered radial glows over a two-tone base give each trip its own mood
+ * without photos. Hue is chosen from the trip id so a trip keeps the same cover everywhere.
  */
-export const coverGradients = [
-  "from-[oklch(0.74_0.06_62)] via-[oklch(0.62_0.06_55)] to-[oklch(0.4_0.05_50)]",
-  "from-[oklch(0.7_0.05_200)] via-[oklch(0.55_0.05_210)] to-[oklch(0.36_0.04_220)]",
-  "from-[oklch(0.72_0.05_140)] via-[oklch(0.58_0.05_150)] to-[oklch(0.38_0.04_160)]",
-  "from-[oklch(0.68_0.05_285)] via-[oklch(0.54_0.05_285)] to-[oklch(0.36_0.04_285)]",
+export const coverArt = [
+  // dusk: terracotta into plum
+  "radial-gradient(120% 90% at 88% 0%, oklch(0.8 0.12 65 / 0.85), transparent 55%), radial-gradient(90% 90% at 0% 100%, oklch(0.32 0.08 335 / 0.9), transparent 60%), linear-gradient(135deg, oklch(0.58 0.12 42), oklch(0.3 0.07 310))",
+  // sea: teal into deep blue
+  "radial-gradient(120% 90% at 85% 0%, oklch(0.82 0.09 190 / 0.9), transparent 55%), radial-gradient(90% 90% at 0% 100%, oklch(0.28 0.06 250 / 0.9), transparent 60%), linear-gradient(160deg, oklch(0.56 0.09 205), oklch(0.28 0.05 245))",
+  // forest: sage into pine
+  "radial-gradient(120% 90% at 15% 0%, oklch(0.84 0.1 125 / 0.85), transparent 55%), radial-gradient(90% 90% at 100% 100%, oklch(0.26 0.05 190 / 0.9), transparent 60%), linear-gradient(150deg, oklch(0.52 0.09 150), oklch(0.27 0.05 185))",
+  // mountain: periwinkle into indigo
+  "radial-gradient(120% 90% at 90% 0%, oklch(0.8 0.09 295 / 0.9), transparent 55%), radial-gradient(90% 90% at 0% 100%, oklch(0.25 0.06 265 / 0.9), transparent 60%), linear-gradient(145deg, oklch(0.52 0.1 275), oklch(0.27 0.06 262))",
+  // desert: amber into umber
+  "radial-gradient(120% 90% at 0% 0%, oklch(0.87 0.1 88 / 0.9), transparent 52%), radial-gradient(90% 90% at 100% 100%, oklch(0.28 0.06 35 / 0.9), transparent 60%), linear-gradient(150deg, oklch(0.62 0.11 65), oklch(0.34 0.07 40))",
+  // rose clay: dusty rose into wine
+  "radial-gradient(120% 90% at 100% 100%, oklch(0.76 0.1 15 / 0.85), transparent 55%), radial-gradient(90% 90% at 0% 0%, oklch(0.84 0.07 40 / 0.8), transparent 55%), linear-gradient(140deg, oklch(0.58 0.1 20), oklch(0.3 0.06 350))",
 ] as const;
+
+export function coverFor(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return coverArt[hash % coverArt.length];
+}

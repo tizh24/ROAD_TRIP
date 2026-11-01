@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, Clock, Compass, Map, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarDays, Clock, Compass, Map, Route, Users, type LucideIcon } from "lucide-react";
 import FeedbackState from "@/components/ui/FeedbackState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { selectTrips, todayIso } from "@/features/trip-planning/api/trip-list-model";
 import type { TripListItem } from "@/features/trip-planning/api/trip-model";
 import { useTripList } from "@/features/trip-planning/hooks/useTripList";
 import TripCollection, { EmptyTrips } from "./TripCollection";
-import { coverGradients, dayAndMonth, daysUntilStart, roleText, tripCountdown, tripDays, tripProgress } from "./trip-display";
+import { coverFor, dayAndMonth, daysUntilStart, roleText, tripCountdown, tripDays, tripProgress } from "./trip-display";
 
 /** Dashboard: the trip to focus on, headline numbers, then the full collection and a side rail. */
 export default function DashboardView() {
@@ -72,7 +72,8 @@ function Spotlight({ trip, today }: { trip: TripListItem; today: string }) {
   return (
     <section
       aria-label="Hành trình nổi bật"
-      className={`relative isolate flex min-h-[clamp(19rem,38vw,30rem)] flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-br p-[clamp(0.875rem,0.5rem+1.6vw,1.75rem)] shadow-card ${coverGradients[0]}`}
+      style={{ backgroundImage: coverFor(trip.id) }}
+      className="relative isolate flex min-h-[clamp(19rem,38vw,30rem)] flex-col justify-between gap-6 overflow-hidden rounded-3xl p-[clamp(0.875rem,0.5rem+1.6vw,1.75rem)] shadow-card"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
@@ -157,22 +158,27 @@ function Stats({ trips, today }: { trips: readonly TripListItem[]; today: string
 
   return (
     <section aria-label="Tổng quan hành trình" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard dark label="Đang trên đường" value={active} hint={`${upcoming} chuyến sắp khởi hành`} />
-      <StatCard label="Tổng hành trình" value={trips.length} hint={`${done} đã hoàn thành`} />
-      <StatCard label="Số ngày đã lên kế hoạch" value={totalDays} unit="ngày" hint="trên mọi hành trình" />
-      <StatCard label="Sắp khởi hành" value={upcoming} hint="hành trình phía trước" />
+      <StatCard dark icon={Route} label="Đang trên đường" value={active} hint={`${upcoming} chuyến sắp khởi hành`} />
+      <StatCard icon={Map} tone="bg-teal-soft text-teal" label="Tổng hành trình" value={trips.length} hint={`${done} đã hoàn thành`} />
+      <StatCard icon={CalendarDays} tone="bg-brand-soft text-brand-ink" label="Tổng số ngày" value={totalDays} unit="ngày" hint="trên mọi hành trình" />
+      <StatCard icon={CalendarCheck} tone="bg-info-soft text-info" label="Sắp khởi hành" value={upcoming} hint="hành trình phía trước" />
     </section>
   );
 }
 
-function StatCard({ label, value, unit, hint, dark }: { label: string; value: number; unit?: string; hint: string; dark?: boolean }) {
+function StatCard({ label, value, unit, hint, dark, icon: Icon, tone }: { label: string; value: number; unit?: string; hint: string; dark?: boolean; icon: LucideIcon; tone?: string }) {
   return (
     <div
-      className={`flex min-h-36 min-w-0 flex-col justify-between gap-3 rounded-3xl border p-4 shadow-card sm:p-5 ${
+      className={`flex min-w-0 flex-col justify-between gap-6 rounded-3xl border p-4 shadow-card sm:p-5 ${
         dark ? "border-transparent bg-foreground text-background" : "bg-card"
       }`}
     >
-      <p className={`eyebrow ${dark ? "!text-background/70" : ""}`}>{label}</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className={`eyebrow ${dark ? "!text-background/70" : ""}`}>{label}</p>
+        <span className={`grid size-9 shrink-0 place-items-center rounded-full ${dark ? "bg-background/15 text-background" : tone}`}>
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+      </div>
       <div>
         <p className="text-[clamp(1.75rem,1.2rem+1.6vw,2.5rem)] font-bold leading-none tabular-nums">
           {value}

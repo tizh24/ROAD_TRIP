@@ -43,10 +43,10 @@
   --primary-ink: oklch(0.22 0.006 60);
 
   /* Brand accent: a muted apricot, used for highlights, progress and active markers. */
-  --brand: oklch(0.76 0.085 62);
-  --brand-foreground: oklch(0.25 0.04 55);
-  --brand-ink: oklch(0.5 0.09 52);
-  --brand-soft: oklch(0.955 0.022 75);
+  --brand: oklch(0.66 0.115 48);
+  --brand-foreground: oklch(0.985 0.006 70);
+  --brand-ink: oklch(0.47 0.11 44);
+  --brand-soft: oklch(0.948 0.03 62);
 
   /* Secondary accent: soft teal. */
   --teal: oklch(0.55 0.07 195);
@@ -119,10 +119,10 @@
   --primary-soft-foreground: oklch(0.9 0.006 80);
   --primary-ink: oklch(0.96 0.004 85);
 
-  --brand: oklch(0.78 0.09 65);
-  --brand-foreground: oklch(0.22 0.04 55);
-  --brand-ink: oklch(0.82 0.09 68);
-  --brand-soft: oklch(0.28 0.025 65);
+  --brand: oklch(0.72 0.11 52);
+  --brand-foreground: oklch(0.2 0.04 50);
+  --brand-ink: oklch(0.8 0.1 60);
+  --brand-soft: oklch(0.29 0.035 55);
 
   --teal: oklch(0.74 0.08 190);
   --teal-foreground: oklch(0.18 0.03 195);
@@ -237,6 +237,7 @@
   }
 
   html {
+    scrollbar-gutter: stable; /* a scrollbar appearing never shifts the layout sideways */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
@@ -371,7 +372,7 @@
 /* Small uppercase label used above numbers and in cards. */
 @utility eyebrow {
   font-size: 0.6875rem;
-  line-height: 1;
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;

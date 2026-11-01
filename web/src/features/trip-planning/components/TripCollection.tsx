@@ -15,7 +15,7 @@ import {
   type StatusFilter,
 } from "@/features/trip-planning/api/trip-list-model";
 import {
-  coverGradients,
+  coverFor,
   dayAndMonth,
   formatDateRange,
   statusLabels,
@@ -114,6 +114,8 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
         </div>
       </div>
 
+      {/* Keeps the page from shrinking when a filter returns few cards, so the controls above never jump. */}
+      <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-4">
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed px-6 py-12 text-center">
           <Search className="size-6 text-muted-foreground" aria-hidden="true" />
@@ -124,9 +126,9 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
       ) : (
         <>
           <ul className="auto-grid">
-            {visible.map((trip, index) => (
+            {visible.map((trip) => (
               <li key={trip.id} className="min-w-0">
-                <TripCard trip={trip} index={index} today={today} />
+                <TripCard trip={trip} today={today} />
               </li>
             ))}
             <li className="min-w-0">
@@ -142,11 +144,12 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
           )}
         </>
       )}
+      </div>
     </section>
   );
 }
 
-function TripCard({ trip, index, today }: { trip: TripListItem; index: number; today: string }) {
+function TripCard({ trip, today }: { trip: TripListItem; today: string }) {
   const start = dayAndMonth(trip.startDate);
 
   return (
@@ -154,7 +157,7 @@ function TripCard({ trip, index, today }: { trip: TripListItem; index: number; t
       href={`/planner/${trip.id}`}
       className="group surface flex h-full min-w-0 flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-float focus-visible:shadow-float"
     >
-      <div className={`relative aspect-[4/3] bg-gradient-to-br ${coverGradients[index % coverGradients.length]}`}>
+      <div className="relative aspect-[4/3]" style={{ backgroundImage: coverFor(trip.id) }}>
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
           <span
@@ -193,7 +196,7 @@ function NewTripCard() {
   return (
     <Link
       href="/planner/new"
-      className="flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed p-6 text-center text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+      className="flex h-full flex-col items-center justify-center gap-2 rounded-3xl border border-dashed p-6 text-center text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
     >
       <span className="grid size-12 place-items-center rounded-full bg-foreground text-background">
         <Plus className="size-5" aria-hidden="true" />
