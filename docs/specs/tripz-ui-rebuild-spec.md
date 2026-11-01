@@ -6,11 +6,11 @@ Status: Draft for approval. Branch: `ui/redesign`. Date: 2026-10-27.
 
 Replace the entire web visual layer. The previous design (`DESIGN.md` orange/off-white editorial system, the Jadoo-derived landing, Stitch adoption, the cross-surface editorial pass and the web-experience-redesign) is **retired and is not a starting point**. The new design is derived from:
 
-| Source | Used for |
-| --- | --- |
-| `Leonxlnx/taste-skill` (MIT) | Art-direction process for the landing page and for app screens: direction draw, house rules, real-browser inspection, look-and-fix loop |
-| `shadcndashboard/next-shadcn-dashboard` (MIT) | Dashboard shell (sidebar, header, content frame), data tables, charts, form layouts and authentication page layouts, adapted to Radix |
-| `travel-app-rho-blush.vercel.app` | Landing **section structure and rhythm only**: header, hero with search, destination cards, experiences, newsletter, closing call to action, footer |
+| Source                                          | Used for                                                                                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Leonxlnx/taste-skill` (MIT)                  | Art-direction process for the landing page and for app screens: direction draw, house rules, real-browser inspection, look-and-fix loop                   |
+| `shadcndashboard/next-shadcn-dashboard` (MIT) | Dashboard shell (sidebar, header, content frame), data tables, charts, form layouts and authentication page layouts, adapted to Radix                     |
+| `travel-app-rho-blush.vercel.app`             | Landing **section structure and rhythm only**: header, hero with search, destination cards, experiences, newsletter, closing call to action, footer |
 
 Third-party code is adapted, not pasted wholesale: only the pieces a route needs are brought in, and each keeps its MIT notice where a file is copied.
 
@@ -92,10 +92,10 @@ The login page is rebuilt on the owner's "Beam" layout: a full-screen stage with
 
 ## Risks and mitigations
 
-| Risk | Mitigation |
-| --- | --- |
-| Large surface (about 45 routes) | Phased commits per route group; each phase independently reviewable and revertible |
-| Authenticated views cannot be checked against a live backend | Local mock data for visual review; residual-risk list in the handoff |
-| Template code carries heavy dependencies | Port only needed components; review `package.json` diff each phase |
-| e2e tests depend on current Vietnamese copy and structure | Update tests together with each phase; keep behavior assertions |
-| Reference landing content is fabricated | Layout only; Tripz content supplied from the product's real capabilities |
+| Risk                                                         | Mitigation                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Large surface (about 45 routes)                              | Phased commits per route group; each phase independently reviewable and revertible |
+| Authenticated views cannot be checked against a live backend | Local mock data for visual review; residual-risk list in the handoff               |
+| Template code carries heavy dependencies                     | Port only needed components; review `package.json` diff each phase               |
+| e2e tests depend on current Vietnamese copy and structure    | Update tests together with each phase; keep behavior assertions                    |
+| Reference landing content is fabricated                      | Layout only; Tripz content supplied from the product's real capabilities           |

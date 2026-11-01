@@ -149,7 +149,7 @@ export default function TravelBookPage({
   const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 
   return (
-    <div className="page-shell max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-book">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"

@@ -89,7 +89,7 @@ export default function PublicProfilePage({
   }
 
   return (
-    <div className="page-shell max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="tripz-public-profile">
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- profile avatars are user-supplied URLs with no fixed host allowlist.

@@ -187,7 +187,7 @@ export default function TripMemoryView({ tripId }: { tripId: string }) {
   const visibilityLabel = memory.visibility === "PUBLISHED" ? "Công khai" : memory.visibility === "UNLISTED" ? "Có liên kết" : "Riêng tư";
 
   return (
-    <div className="page-shell px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-memory">
       <ConfirmDialog
         open={pendingExpenseId !== null}
         title="Xóa khoản chi tiêu?"

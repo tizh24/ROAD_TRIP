@@ -207,7 +207,7 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
   const canComplete = trip.role === "OWNER" || trip.permission === "EDIT";
 
   return (
-    <div className="page-shell px-4 py-6 sm:px-6 sm:py-10">
+    <div className="tripz-road">
       <ConfirmDialog
         open={confirmingComplete}
         title="Hoàn tất chuyến đi?"

@@ -74,7 +74,7 @@ function PaymentContent() {
 
   if (!orderId || !order) {
     return (
-      <div className="page-shell max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="tripz-payment">
         <header>
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Các giao dịch của bạn</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -133,7 +133,7 @@ function PaymentContent() {
 
   if (paymentSuccess) {
     return (
-      <div className="page-shell max-w-xl px-4 py-12 sm:py-16">
+      <div className="tripz-payment tripz-payment--narrow">
         <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
         <h1 className="mt-4 text-3xl font-medium tracking-tight">Thanh toán thành công!</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -172,7 +172,7 @@ function PaymentContent() {
   }
 
   return (
-    <div className="page-shell max-w-xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="tripz-payment tripz-payment--narrow">
       <header>
         <p className="text-sm text-muted-foreground">Cổng thanh toán an toàn</p>
         <h1 className="mt-1 text-3xl font-medium tracking-tight">{order.title}</h1>

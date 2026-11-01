@@ -16,13 +16,13 @@ export default function AuthStage({ children, backHref = "/", backLabel = "Về 
   const reduceMotion = useReducedMotion();
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6">
+    <main className="tripz-auth-stage relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6">
       {/* Full-bleed rotating multi-color wash, sized past the container so it reads as motion */}
       <motion.div
-        className="pointer-events-none absolute -inset-1/2 opacity-60 blur-3xl"
+        className="pointer-events-none absolute -inset-1/2 opacity-40 blur-3xl"
         style={{
           background:
-            "conic-gradient(from 0deg, var(--chart-1), var(--chart-4), var(--chart-2), var(--chart-5), var(--chart-1))",
+            "conic-gradient(from 0deg, var(--tz-surface-secondary), var(--tz-surface-tertiary), var(--tz-brand-subtle), var(--tz-surface-secondary))",
         }}
         animate={reduceMotion ? undefined : { rotate: 360 }}
         transition={{ duration: 5, repeat: Infinity, ease: "linear" }}

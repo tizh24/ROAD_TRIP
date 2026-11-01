@@ -56,7 +56,7 @@ export default function TripDetailView({
   };
 
   return (
-    <div className="page-shell px-4 py-8 sm:px-6 sm:py-12">
+    <div className="tripz-public-trip">
       <Link href="/explore" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
         <ArrowLeft aria-hidden="true" className="size-4" /> Khám phá lộ trình
       </Link>

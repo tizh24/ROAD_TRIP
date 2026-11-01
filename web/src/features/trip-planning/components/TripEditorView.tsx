@@ -143,7 +143,7 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
   const roleLabel = trip.role === "OWNER" ? "Chủ chuyến đi" : canEdit ? "Thành viên có thể chỉnh sửa" : "Thành viên chỉ xem";
 
   return (
-    <div className="page-shell px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-planner">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/dashboard" className="focus-ring inline-flex min-h-11 items-center rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           ← Chuyến đi của bạn

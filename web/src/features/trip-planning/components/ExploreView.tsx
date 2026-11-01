@@ -97,7 +97,7 @@ export default function ExploreView() {
   const hasActiveFilters = Boolean(search) || budgetTier !== "all";
 
   return (
-    <div className="page-shell px-4 py-10 sm:px-6 sm:py-16">
+    <div className="tripz-explore">
       <header>
         <h1 className="max-w-3xl text-balance text-[clamp(32px,5vw,56px)] font-medium leading-[1.05] tracking-tight">
           Chọn một hướng đi để bắt đầu.

@@ -89,7 +89,7 @@ export default function PartnerRegisterPage() {
   const canSubmit = !submitting && businessName.trim() && contactEmail.trim() && contactPhone.trim();
 
   return (
-    <div className="page-shell max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="tripz-partner-register">
       <header>
         <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Đăng ký đối tác kinh doanh</h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">

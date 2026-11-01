@@ -205,7 +205,7 @@ export default function CommunityFeedView() {
   ] as const;
 
   return (
-    <div className="page-shell max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="tripz-community">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Khoảnh khắc & kinh nghiệm</h1>

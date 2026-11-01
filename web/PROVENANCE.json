@@ -1,0 +1,55 @@
+{
+  "upstreams": [
+    {
+      "name": "TREK",
+      "repository": "https://github.com/liketrek/TREK",
+      "commit": "a0943f8226269bc192c1cda992fbac33333337a1",
+      "license": "AGPL-3.0-only",
+      "status": "presentation architecture and token foundation adapted into the Tripz Next.js frontend; no TREK router, state store, backend client, mark or asset is included"
+    }
+  ],
+  "files": [
+    {
+      "target": "web/src/app/globals.css",
+      "upstream": "TREK",
+      "source": "client/src/index.css (:root design tokens ~lines 670-760 and .dark ~lines 827-870); client/tailwind.config.js (semantic colors surface/content/edge/accent/status/inverse)",
+      "adaptation": "Light/dark values of the semantic background, text, border, accent, status-soft, inverse, overlay, shadow, easing, nav height and z-index tokens re-declared as --tz-* variables and exposed through a second @theme inline block (Tailwind v4). TREK `accent` renamed `brand` so shadcn `accent` keeps its hover meaning; TREK danger maps to shadcn --destructive; existing Tripz success/warning/info colors and shadcn radii/shadow names are untouched. Omitted: schemes, day-tint, journal, mood, vacay glass, font-scale and mobile tokens.",
+      "license": "AGPL-3.0-only"
+    },
+    {
+      "target": "web/src/components/shell/mobile/MobileChrome.tsx",
+      "upstream": "TREK",
+      "source": "client/src/mobile/MobileShell.tsx; client/src/mobile/components/MBottomNav.tsx",
+      "adaptation": "Structure only (top bar, bottom dock, overflow sheet). Rewritten for Next usePathname, Tripz nav-config and Radix Sheet; CSS-only md:hidden instead of useIsPhone. No TREK styles, tokens or assets copied.",
+      "license": "AGPL-3.0-only"
+    },
+    {
+      "target": "web/src/components/shell/AppShell.tsx",
+      "upstream": "TREK",
+      "source": "client/src/components/Layout/PageShell.tsx; client/src/components/Layout/PageSidebar.tsx; client/src/components/Layout/Navbar.tsx",
+      "adaptation": "Structure and interaction only: fixed compact top bar offset by the content area, persistent grouped card sidebar with an icon chip on the single selected item, breadcrumb trail (root / group / page) and primary action in the bar, account dropdown with sign-out form. Rewritten for Next Link/usePathname, Radix DropdownMenu and Sheet, and the existing Tripz nav-config; below lg the sidebar becomes a drawer. No TREK source text, router, store, logo, name, asset or addon/plugin navigation is included.",
+      "license": "AGPL-3.0-only"
+    },
+    {
+      "target": "web/src/features/trip-planning/components/TripListView.tsx; web/src/app/globals.css",
+      "upstream": "TREK",
+      "source": "client/src/pages/DashboardPage.tsx (spotlight, boarding pass, atlas and trip-card composition); client/src/styles/dashboard.css (desktop geometry, surface and interaction treatments)",
+      "adaptation": "Reimplemented as a Next.js dashboard bound only to Tripz listTrips/TripListItem data. It keeps the existing search, status filtering, sort and pagination behavior, while adopting the TREK desktop dashboard composition. Missing Tripz fields (cover photo, members and places) deliberately render as neutral geometry rather than fabricated content or upstream assets.",
+      "license": "AGPL-3.0-only"
+    },
+    {
+      "target": "web/src/components/ui/dialog.tsx; web/src/components/ui/alert-dialog.tsx; web/src/components/ui/sheet.tsx",
+      "upstream": "TREK",
+      "source": "client/src/components/shared/DialogShell.tsx; client/src/components/shared/ConfirmDialog.tsx; client/src/components/shared/Modal.tsx",
+      "adaptation": "Rethemed existing Radix primitives with the upstream desktop interaction language: dimmed/blurred backdrop, elevated rounded panel, bounded scroll area, distinct header/footer bands, and compact close affordances. Existing Radix focus trapping, Escape handling, aria semantics, and all Tripz dialog flow logic remain intact.",
+      "license": "AGPL-3.0-only"
+    },
+    {
+      "target": "web/src/components/shell/WorkspacePage.tsx; web/src/features/auth/components/AuthStage.tsx; web/src/features/auth/components/LoginView.tsx; web/src/features/auth/components/AccountAccessView.tsx; web/src/features/trip-planning/components/ExploreView.tsx; web/src/app/globals.css",
+      "upstream": "TREK",
+      "source": "client/src/components/Layout/PageShell.tsx; client/src/components/Layout/PageSidebar.tsx; client/src/components/shared/DialogShell.tsx; client/src/styles/dashboard.css",
+      "adaptation": "Applied the same grouped elevated desktop surface system across existing Tripz admin/partner workspaces, authentication, Explore and traveler screens. This is presentation-only: existing server actions, route authorization, filtering, listing and payment flows remain Tripz code and data.",
+      "license": "AGPL-3.0-only"
+    }
+  ]
+}

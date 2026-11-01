@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export default function UserProfileView() {
   return (
-    <div className="page-shell px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-profile">
       <header>
         <h1 className="max-w-2xl text-3xl font-medium tracking-tight sm:text-4xl">
           Nơi những hành trình

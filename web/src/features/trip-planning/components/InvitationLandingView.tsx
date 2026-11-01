@@ -54,7 +54,7 @@ export default function InvitationLandingView({ token }: { token: string }) {
 
   const pending = invitation.status === "PENDING";
   return (
-    <div className="page-shell max-w-lg px-4 py-12 sm:py-20">
+    <div className="tripz-invitation">
       <section className="rounded-xl bg-muted p-6 sm:p-8">
         <h1 className="text-2xl font-medium tracking-tight">Lời mời chuyến đi</h1>
         <p className="mt-3 text-muted-foreground">Bạn được mời với quyền {invitation.permission === "EDIT" ? "chỉnh sửa" : "chỉ xem"}.</p>

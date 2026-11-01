@@ -10,7 +10,7 @@ export default async function ProfileSettingsPage() {
   const profile = await gatewayProfile();
 
   return (
-    <div className="page-shell max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-profile tripz-profile--narrow">
       <Link href="/profile" className="focus-ring inline-flex min-h-11 items-center rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
         ← Hồ sơ
       </Link>

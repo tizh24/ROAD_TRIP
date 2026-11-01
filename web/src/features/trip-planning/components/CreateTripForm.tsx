@@ -69,7 +69,7 @@ export default function CreateTripForm() {
   }
 
   return (
-    <div className="page-shell max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="tripz-create-trip">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link href="/trips" className="focus-ring rounded underline-offset-4 hover:text-foreground hover:underline">
           Chuyến đi của tôi
