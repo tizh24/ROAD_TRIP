@@ -7,8 +7,8 @@
 /*
  * Tripz design tokens.
  *
- * Palette is original to Tripz: a warm paper background, deep teal for primary
- * actions and a clay/ochre accent for highlights. Both themes are defined here;
+ * Palette is original to Tripz: a warm paper background, light orange as the
+ * brand/primary colour and a deep teal secondary accent. Both themes are defined here;
  * the `dark` class on <html> switches them (set by the inline script in layout).
  *
  * RESPONSIVE RULES (apply to every component):
@@ -26,32 +26,34 @@
   color-scheme: light;
 
   /* Surfaces */
-  --background: oklch(0.982 0.006 90);
+  --background: oklch(0.985 0.007 80);
   --foreground: oklch(0.22 0.02 200);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.02 200);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.02 200);
-  --surface-2: oklch(0.965 0.008 90);
-  --surface-3: oklch(0.945 0.01 90);
+  --surface-2: oklch(0.968 0.01 80);
+  --surface-3: oklch(0.945 0.014 78);
 
-  /* Brand: deep teal */
-  --primary: oklch(0.47 0.085 195);
-  --primary-foreground: oklch(0.99 0.005 195);
-  --primary-soft: oklch(0.94 0.03 195);
-  --primary-soft-foreground: oklch(0.36 0.07 195);
+  /* Brand: light orange. Surfaces use it as a fill with dark text; --primary-ink is the
+     deeper orange for text/icons on light backgrounds so contrast stays readable. */
+  --primary: oklch(0.82 0.13 68);
+  --primary-foreground: oklch(0.27 0.06 50);
+  --primary-ink: oklch(0.5 0.14 48);
+  --primary-soft: oklch(0.96 0.035 72);
+  --primary-soft-foreground: oklch(0.42 0.1 48);
 
-  /* Accent: clay / ochre (highlights, badges, markers) */
-  --clay: oklch(0.66 0.14 50);
-  --clay-foreground: oklch(0.2 0.04 50);
-  --clay-soft: oklch(0.95 0.04 60);
+  /* Secondary accent: deep teal (links, map markers, info highlights) */
+  --teal: oklch(0.5 0.085 195);
+  --teal-foreground: oklch(0.99 0.005 195);
+  --teal-soft: oklch(0.945 0.03 195);
 
-  --secondary: oklch(0.955 0.01 90);
+  --secondary: oklch(0.958 0.012 80);
   --secondary-foreground: oklch(0.28 0.02 200);
-  --muted: oklch(0.955 0.01 90);
-  --muted-foreground: oklch(0.5 0.02 200);
-  --accent: oklch(0.955 0.012 195);
-  --accent-foreground: oklch(0.3 0.05 195);
+  --muted: oklch(0.958 0.012 80);
+  --muted-foreground: oklch(0.5 0.02 70);
+  --accent: oklch(0.955 0.025 75);
+  --accent-foreground: oklch(0.32 0.06 50);
 
   /* Status */
   --destructive: oklch(0.56 0.21 27);
@@ -62,21 +64,21 @@
   --info: oklch(0.58 0.11 245);
   --info-soft: oklch(0.95 0.025 245);
 
-  --border: oklch(0.91 0.01 90);
-  --input: oklch(0.89 0.012 90);
-  --ring: oklch(0.6 0.09 195);
+  --border: oklch(0.915 0.012 80);
+  --input: oklch(0.895 0.014 80);
+  --ring: oklch(0.72 0.14 62);
 
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.22 0.02 200);
-  --sidebar-primary: oklch(0.47 0.085 195);
-  --sidebar-primary-foreground: oklch(0.99 0.005 195);
-  --sidebar-accent: oklch(0.955 0.012 195);
-  --sidebar-accent-foreground: oklch(0.3 0.05 195);
+  --sidebar-primary: oklch(0.82 0.13 68);
+  --sidebar-primary-foreground: oklch(0.27 0.06 50);
+  --sidebar-accent: oklch(0.955 0.025 75);
+  --sidebar-accent-foreground: oklch(0.32 0.06 50);
   --sidebar-border: oklch(0.91 0.01 90);
-  --sidebar-ring: oklch(0.6 0.09 195);
+  --sidebar-ring: oklch(0.72 0.14 62);
 
-  --chart-1: oklch(0.55 0.09 195);
-  --chart-2: oklch(0.66 0.14 50);
+  --chart-1: oklch(0.78 0.14 65);
+  --chart-2: oklch(0.55 0.09 195);
   --chart-3: oklch(0.6 0.11 245);
   --chart-4: oklch(0.72 0.15 80);
   --chart-5: oklch(0.55 0.13 150);
@@ -107,21 +109,22 @@
   --surface-2: oklch(0.245 0.015 200);
   --surface-3: oklch(0.28 0.016 200);
 
-  --primary: oklch(0.72 0.1 190);
-  --primary-foreground: oklch(0.18 0.03 195);
-  --primary-soft: oklch(0.3 0.045 195);
-  --primary-soft-foreground: oklch(0.88 0.06 190);
+  --primary: oklch(0.8 0.13 66);
+  --primary-foreground: oklch(0.24 0.05 50);
+  --primary-ink: oklch(0.82 0.12 68);
+  --primary-soft: oklch(0.32 0.05 60);
+  --primary-soft-foreground: oklch(0.9 0.07 72);
 
-  --clay: oklch(0.74 0.13 55);
-  --clay-foreground: oklch(0.2 0.04 50);
-  --clay-soft: oklch(0.3 0.04 55);
+  --teal: oklch(0.74 0.09 190);
+  --teal-foreground: oklch(0.18 0.03 195);
+  --teal-soft: oklch(0.3 0.04 195);
 
   --secondary: oklch(0.27 0.015 200);
   --secondary-foreground: oklch(0.94 0.01 90);
   --muted: oklch(0.27 0.015 200);
   --muted-foreground: oklch(0.72 0.015 200);
-  --accent: oklch(0.29 0.03 195);
-  --accent-foreground: oklch(0.94 0.02 195);
+  --accent: oklch(0.3 0.03 65);
+  --accent-foreground: oklch(0.95 0.03 72);
 
   --destructive: oklch(0.68 0.19 25);
   --success: oklch(0.72 0.14 150);
@@ -133,16 +136,16 @@
 
   --border: oklch(0.3 0.015 200);
   --input: oklch(0.34 0.017 200);
-  --ring: oklch(0.7 0.1 190);
+  --ring: oklch(0.78 0.13 66);
 
   --sidebar: oklch(0.205 0.014 200);
   --sidebar-foreground: oklch(0.96 0.008 90);
-  --sidebar-primary: oklch(0.72 0.1 190);
-  --sidebar-primary-foreground: oklch(0.18 0.03 195);
-  --sidebar-accent: oklch(0.29 0.03 195);
-  --sidebar-accent-foreground: oklch(0.94 0.02 195);
+  --sidebar-primary: oklch(0.8 0.13 66);
+  --sidebar-primary-foreground: oklch(0.24 0.05 50);
+  --sidebar-accent: oklch(0.3 0.03 65);
+  --sidebar-accent-foreground: oklch(0.95 0.03 72);
   --sidebar-border: oklch(0.3 0.015 200);
-  --sidebar-ring: oklch(0.7 0.1 190);
+  --sidebar-ring: oklch(0.78 0.13 66);
 
   --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 16px oklch(0 0 0 / 0.25);
   --shadow-float: 0 12px 40px oklch(0 0 0 / 0.55);
@@ -162,11 +165,12 @@
   --color-surface-3: var(--surface-3);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-foreground: var(--primary-soft-foreground);
-  --color-clay: var(--clay);
-  --color-clay-foreground: var(--clay-foreground);
-  --color-clay-soft: var(--clay-soft);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-teal-soft: var(--teal-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

@@ -42,7 +42,7 @@ const content = {
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="h-11 w-full">
+    <Button type="submit" disabled={pending} className="w-full" size="lg">
       {pending ? (
         <>
           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function AccountAccessView({ mode, nextPath }: { mode: AccessMode
       backHref={mode === "reset-password" ? "/login" : "/"}
       backLabel={mode === "reset-password" ? "Về đăng nhập" : "Về trang chủ"}
     >
-      <Card className="tripz-auth-card relative z-10 w-full max-w-sm gap-6 p-8">
+      <Card className="w-full max-w-md gap-6 p-[clamp(1.25rem,0.8rem+2vw,2rem)]">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold">{title}</h1>
           <p className="text-sm text-muted-foreground">{description}</p>

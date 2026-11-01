@@ -63,7 +63,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending} className="h-11 w-full">
+    <Button type="submit" disabled={pending} className="w-full" size="lg">
       {pending ? (
         <>
           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
 
   return (
     <AuthStage>
-      <Card className="tripz-auth-card relative z-10 w-full max-w-sm gap-6 p-8">
+      <Card className="w-full max-w-md gap-6 p-[clamp(1.25rem,0.8rem+2vw,2rem)]">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold">Chào mừng trở lại</h1>
           <p className="text-sm text-muted-foreground">Chọn cách đăng nhập để truy cập hành trình của bạn</p>

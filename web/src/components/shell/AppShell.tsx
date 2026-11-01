@@ -236,7 +236,7 @@ function BottomNav({ config, onMore }: { config: ShellConfig; onMore: () => void
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] font-medium ${
-                  active ? "text-primary" : "text-muted-foreground"
+                  active ? "text-primary-ink" : "text-muted-foreground"
                 }`}
               >
                 <item.icon className="size-5" aria-hidden="true" />

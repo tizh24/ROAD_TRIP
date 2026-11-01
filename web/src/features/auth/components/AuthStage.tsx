@@ -1,9 +1,6 @@
-"use client";
-
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Compass, Map, Users, Wallet } from "lucide-react";
 
 interface AuthStageProps {
   children: ReactNode;
@@ -11,44 +8,74 @@ interface AuthStageProps {
   backLabel?: string;
 }
 
-/** Full-screen stage shared by every authentication page: rotating color wash, grid, centered card slot. */
+const highlights = [
+  { icon: Map, text: "Lên lịch từng ngày trên một tấm bản đồ" },
+  { icon: Users, text: "Cùng đi với bạn đồng hành, sửa chung theo thời gian thực" },
+  { icon: Wallet, text: "Chia chi phí rõ ràng sau mỗi chuyến" },
+];
+
+/**
+ * Shared frame for every authentication page.
+ * lg and up: brand panel beside the form. Below lg: a single column with a compact brand row.
+ * Heights use dvh/min-h so short laptop screens and tall phones both fit without clipping.
+ */
 export default function AuthStage({ children, backHref = "/", backLabel = "Về trang chủ" }: AuthStageProps) {
-  const reduceMotion = useReducedMotion();
-
   return (
-    <main className="tripz-auth-stage relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6">
-      {/* Full-bleed rotating multi-color wash, sized past the container so it reads as motion */}
-      <motion.div
-        className="pointer-events-none absolute -inset-1/2 opacity-40 blur-3xl"
-        style={{
-          background:
-            "conic-gradient(from 0deg, var(--tz-surface-secondary), var(--tz-surface-tertiary), var(--tz-brand-subtle), var(--tz-surface-secondary))",
-        }}
-        animate={reduceMotion ? undefined : { rotate: 360 }}
-        transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+    <main id="main-content" className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside
         aria-hidden="true"
-      />
-
-      {/* Grid layered on top of the color wash */}
-      <div
-        className="absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-        aria-hidden="true"
-      />
-
-      <Link
-        href={backHref}
-        className="absolute left-6 top-6 z-10 inline-flex min-h-11 items-center gap-2 rounded-md bg-card/80 px-3 text-sm font-medium text-foreground backdrop-blur hover:bg-card"
+        className="relative hidden overflow-hidden bg-primary p-[clamp(2rem,4vw,4rem)] text-primary-foreground lg:flex lg:flex-col lg:justify-between"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        {backLabel}
-      </Link>
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 20% 15%, color-mix(in oklch, white 55%, transparent), transparent 45%), radial-gradient(circle at 85% 90%, color-mix(in oklch, var(--teal) 35%, transparent), transparent 50%)",
+          }}
+        />
+        <div className="relative flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-2xl bg-primary-foreground text-primary">
+            <Compass className="size-6" />
+          </span>
+          <span className="text-xl font-bold tracking-tight">Tripz</span>
+        </div>
 
-      {children}
+        <div className="relative max-w-lg">
+          <p className="text-display">Cả chuyến đi, trên một tấm bản đồ.</p>
+          <ul className="mt-8 space-y-4">
+            {highlights.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-start gap-3 text-base">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary-foreground/15">
+                  <Icon className="size-4" />
+                </span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-sm opacity-80">Dành cho những người thích đi phượt.</p>
+      </aside>
+
+      <section className="relative flex min-w-0 flex-col px-[var(--space-page)] pb-[var(--space-section)] pt-safe">
+        <div className="flex min-h-16 items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {backLabel}
+          </Link>
+          <span className="flex items-center gap-2 font-bold lg:hidden">
+            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Compass className="size-4" aria-hidden="true" />
+            </span>
+            Tripz
+          </span>
+        </div>
+
+        <div className="flex flex-1 items-center justify-center py-6">{children}</div>
+      </section>
     </main>
   );
 }
