@@ -36,3 +36,11 @@ web/.impeccable/
 
 # taste-skill working files
 .taste-skill/
+
+# Markdown notes, specs, rules and agent/skill docs are kept local only
+*.md
+!README.md
+!**/README.md
+
+# Local Claude skills
+.claude/skills/
