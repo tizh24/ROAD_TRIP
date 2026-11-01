@@ -7,7 +7,7 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <a href="#main-content" className="skip-link">Bỏ qua đến nội dung chính</a>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Bỏ qua đến nội dung chính</a>
       <Navbar user={session.data} />
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         {children}
