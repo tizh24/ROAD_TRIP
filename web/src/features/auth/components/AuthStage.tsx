@@ -21,20 +21,21 @@ const highlights = [
  */
 export default function AuthStage({ children, backHref = "/", backLabel = "Về trang chủ" }: AuthStageProps) {
   return (
-    <main id="main-content" className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <main id="main-content" className="app-ambient grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="app-ambient-blobs" aria-hidden="true" />
       <aside
         aria-hidden="true"
-        className="relative hidden overflow-hidden bg-brand-soft p-[clamp(2rem,4vw,4rem)] lg:flex lg:flex-col lg:justify-between"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-sky-600 via-sky-500 to-cyan-500 p-[clamp(2rem,4vw,4rem)] text-white lg:flex lg:flex-col lg:justify-between"
       >
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 15% 10%, color-mix(in oklch, var(--brand) 35%, transparent), transparent 50%), radial-gradient(circle at 90% 95%, color-mix(in oklch, var(--teal) 18%, transparent), transparent 55%)",
+              "radial-gradient(circle at 15% 10%, rgb(255 255 255 / 0.22), transparent 50%), radial-gradient(circle at 90% 95%, rgb(15 23 42 / 0.25), transparent 55%)",
           }}
         />
         <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-foreground text-background">
+          <span className="grid size-11 place-items-center rounded-2xl bg-white text-sky-600 shadow-sm">
             <Compass className="size-6" />
           </span>
           <span className="text-xl font-bold tracking-tight">Tripz</span>
@@ -44,8 +45,8 @@ export default function AuthStage({ children, backHref = "/", backLabel = "Về 
           <p className="text-display">Cả chuyến đi, trên một tấm bản đồ.</p>
           <ul className="mt-8 space-y-4">
             {highlights.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3 text-base text-muted-foreground">
-                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-card">
+              <li key={text} className="flex items-start gap-3 text-base text-white/90">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-white/20 text-white backdrop-blur">
                   <Icon className="size-4" />
                 </span>
                 <span>{text}</span>
@@ -54,20 +55,20 @@ export default function AuthStage({ children, backHref = "/", backLabel = "Về 
           </ul>
         </div>
 
-        <p className="relative text-sm text-muted-foreground">Dành cho những người thích đi phượt.</p>
+        <p className="relative text-sm text-white/80">Dành cho những người thích đi phượt.</p>
       </aside>
 
       <section className="relative flex min-w-0 flex-col px-[var(--space-page)] pb-[var(--space-section)] pt-safe">
         <div className="flex min-h-16 items-center justify-between gap-3">
           <Link
             href={backHref}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {backLabel}
           </Link>
           <span className="flex items-center gap-2 font-bold lg:hidden">
-            <span className="grid size-8 place-items-center rounded-xl bg-foreground text-background">
+            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground">
               <Compass className="size-4" aria-hidden="true" />
             </span>
             Tripz

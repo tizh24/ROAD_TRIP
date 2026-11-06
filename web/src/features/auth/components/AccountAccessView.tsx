@@ -58,14 +58,14 @@ function SubmitButton({ label }: { label: string }) {
 function Feedback({ state }: { state: AuthFormState }) {
   if (state.error) {
     return (
-      <p role="alert" aria-live="polite" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive">
+      <p role="alert" aria-live="polite" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
         {state.error}
       </p>
     );
   }
   if (state.message) {
     return (
-      <p role="status" aria-live="polite" className="flex gap-2 rounded-lg border border-border bg-muted p-3 text-sm text-foreground">
+      <p role="status" aria-live="polite" className="flex gap-2 rounded-xl border border-success/30 bg-success-soft p-3.5 text-sm text-success">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {state.message}
       </p>
@@ -78,7 +78,7 @@ function Field({ id, label, ...props }: ComponentProps<"input"> & { id: string; 
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} className="h-11" {...props} />
+      <Input id={id} className="field" {...props} />
     </div>
   );
 }

@@ -97,7 +97,7 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
           <div
             role="alert"
             aria-live="polite"
-            className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive"
+            className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive"
           >
             {activeError}
           </div>
@@ -144,7 +144,7 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
               spellCheck={false}
               required
               placeholder="tenban@example.com"
-              className="h-11"
+              className="field"
             />
           </div>
 
@@ -163,7 +163,7 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
               minLength={8}
               required
               placeholder="Nhập mật khẩu"
-              className="h-11"
+              className="field"
             />
           </div>
 

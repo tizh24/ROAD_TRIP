@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, LogOut, Menu, Plus, UserRound } from "lucide-react";
+import { Compass, LogIn, LogOut, Menu, Plus, UserRound } from "lucide-react";
 import { Button } from "./button";
 import SearchBar from "./SearchBar";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
@@ -23,9 +23,12 @@ export default function Navbar({ user }: { user?: NavbarUser }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
-      <div className="page-shell mx-auto flex min-h-16 px-4 sm:px-6 items-center justify-between gap-4">
-        <Link href="/" className="focus-ring shrink-0 rounded text-lg font-semibold tracking-tight">
+    <header className="sticky top-0 z-40 w-full px-3 pt-3 sm:px-5">
+      <div className="glass mx-auto flex min-h-14 w-full max-w-[var(--content-max)] items-center justify-between gap-4 px-4 py-2 sm:px-6">
+        <Link href="/" className="focus-ring flex shrink-0 items-center gap-2.5 rounded-xl text-sm font-bold tracking-tight">
+          <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <Compass className="size-4" aria-hidden="true" />
+          </span>
           Tripz
         </Link>
 
@@ -41,7 +44,7 @@ export default function Navbar({ user }: { user?: NavbarUser }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`focus-ring inline-flex min-h-11 items-center rounded-md px-3 text-sm transition-colors ${isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`focus-ring inline-flex min-h-10 items-center rounded-xl border px-3 text-sm transition-colors ${isActive ? "border-primary/20 bg-primary-soft font-semibold text-primary-ink" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
                 {link.label}
               </Link>
@@ -98,7 +101,7 @@ export default function Navbar({ user }: { user?: NavbarUser }) {
                       href={link.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`focus-ring flex min-h-12 items-center rounded-md px-3 text-base ${isActive ? "bg-muted font-medium" : "hover:bg-muted"}`}
+                      className={`focus-ring flex min-h-12 items-center rounded-xl border px-3 text-base ${isActive ? "border-primary/20 bg-primary-soft font-semibold text-primary-ink" : "border-transparent hover:bg-muted"}`}
                     >
                       {link.label}
                     </Link>

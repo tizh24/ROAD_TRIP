@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
 import { requireAuthenticatedUser } from "@/lib/auth/authorization";
 import { gatewayProfile } from "@/lib/api/gateway-server";
 import ProfileSettingsForm from "@/features/auth/components/ProfileSettingsForm";
@@ -10,15 +12,17 @@ export default async function ProfileSettingsPage() {
   const profile = await gatewayProfile();
 
   return (
-    <div className="tripz-profile tripz-profile--narrow">
-      <Link href="/profile" className="focus-ring inline-flex min-h-11 items-center rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-        ← Hồ sơ
-      </Link>
-      <header className="mt-4">
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Cài đặt hồ sơ</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Quản lý thông tin cơ bản và bảo mật tài khoản của bạn.</p>
-      </header>
+    <WorkspacePage
+      eyebrow="Account Configuration"
+      title="Cài đặt hồ sơ"
+      description="Quản lý thông tin cơ bản và bảo mật tài khoản của bạn."
+      actions={
+        <Link href="/profile" className="focus-ring inline-flex items-center gap-1.5 rounded text-xs font-semibold text-muted-foreground hover:text-primary">
+          <ArrowLeft className="size-3.5" aria-hidden="true" /> Hồ sơ
+        </Link>
+      }
+    >
       <ProfileSettingsForm fullName={profile.data?.fullName ?? ""} email={profile.data?.email ?? user.email ?? ""} />
-    </div>
+    </WorkspacePage>
   );
 }

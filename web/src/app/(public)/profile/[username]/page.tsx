@@ -68,20 +68,19 @@ export default function PublicProfilePage({
 
   if (loading) {
     return (
-      <div className="page-shell max-w-4xl px-4 py-10 sm:px-6" aria-busy="true" aria-label="Đang tải">
-        <Skeleton className="size-24 rounded-full" />
-        <Skeleton className="mt-6 h-9 w-64" />
-        <Skeleton className="mt-8 h-32 rounded-lg" />
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-[var(--space-page)] py-[var(--space-section)]" aria-busy="true" aria-label="Đang tải">
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="page-shell max-w-md px-4 py-20 text-center">
-        <h2 className="text-xl font-medium">Không thể tải thông tin</h2>
+      <div className="glass mx-auto my-16 w-[min(28rem,calc(100%-2rem))] p-8 text-center">
+        <h2 className="text-title">Không thể tải thông tin</h2>
         <p role="alert" className="mt-2 text-sm text-muted-foreground">{error || "Hồ sơ không tồn tại."}</p>
-        <Button asChild className="mt-6 min-h-11">
+        <Button asChild className="mt-6">
           <Link href="/feed">Quay lại bảng tin</Link>
         </Button>
       </div>
@@ -89,64 +88,64 @@ export default function PublicProfilePage({
   }
 
   return (
-    <div className="tripz-public-profile">
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
+    <div className="page-stack mx-auto w-full max-w-3xl px-[var(--space-page)] py-[var(--space-section)]">
+      <header className="glass flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- profile avatars are user-supplied URLs with no fixed host allowlist.
-          <img src={profile.avatarUrl} alt={profile.fullName} className="size-24 rounded-full object-cover" />
+          <img src={profile.avatarUrl} alt={profile.fullName} className="size-20 rounded-2xl object-cover" />
         ) : (
-          <span className="flex size-24 items-center justify-center rounded-full bg-muted text-3xl font-medium" aria-hidden="true">
+          <span className="flex size-20 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground" aria-hidden="true">
             {profile.fullName.slice(0, 1).toUpperCase()}
           </span>
         )}
 
         <div className="flex-1">
-          <h1 className="text-3xl font-medium tracking-tight">{profile.fullName}</h1>
+          <h1 className="text-title">{profile.fullName}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Thành viên cộng đồng phượt Tripz</p>
           <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <div className="flex items-baseline gap-1.5">
-              <dd className="order-first text-xl font-medium tabular-nums">{profile.followerCount}</dd>
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.followerCount}</dd>
               <dt className="text-muted-foreground">Người theo dõi</dt>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <dd className="order-first text-xl font-medium tabular-nums">{profile.followingCount}</dd>
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.followingCount}</dd>
               <dt className="text-muted-foreground">Đang theo dõi</dt>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <dd className="order-first text-xl font-medium tabular-nums">{profile.publicTrips.length}</dd>
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.publicTrips.length}</dd>
               <dt className="text-muted-foreground">Chuyến đi công khai</dt>
             </div>
           </dl>
         </div>
 
-        <Button type="button" variant={following ? "outline" : "default"} aria-pressed={following} className="min-h-11 self-start sm:self-auto" onClick={handleToggleFollow} disabled={updatingFollow}>
+        <Button type="button" variant={following ? "outline" : "default"} aria-pressed={following} className="self-start sm:self-auto" onClick={handleToggleFollow} disabled={updatingFollow}>
           {following ? <UserCheck aria-hidden="true" /> : <UserPlus aria-hidden="true" />}
           {following ? "Đang theo dõi" : "Theo dõi"}
         </Button>
       </header>
 
-      <section className="mt-14" aria-labelledby="shared-trips">
-        <h2 id="shared-trips" className="text-2xl font-medium tracking-tight">Hành trình đã chia sẻ</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Các chuyến đi được công khai để mọi người có thể tham khảo hoặc sao chép.</p>
+      <section className="glass space-y-3 p-5" aria-labelledby="shared-trips">
+        <h2 id="shared-trips" className="text-sm font-bold">Hành trình đã chia sẻ</h2>
+        <p className="text-xs text-muted-foreground">Các chuyến đi được công khai để mọi người có thể tham khảo hoặc sao chép.</p>
 
         {profile.publicTrips.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-border px-6 py-14 text-center">
+          <div className="rounded-2xl border border-dashed px-6 py-14 text-center">
             <p className="text-base font-medium">Chưa có hành trình công khai nào</p>
             <p className="mt-1 text-sm text-muted-foreground">Người dùng này chưa chia sẻ chuyến đi công khai nào lên cộng đồng.</p>
           </div>
         ) : (
-          <ul className="mt-6 grid gap-1">
-            {profile.publicTrips.map((trip, index) => (
-              <li key={trip.id} className={`rounded-lg ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
-                <Link href={`/road/${trip.id}`} className="focus-ring grid gap-x-8 gap-y-1 rounded-lg px-5 py-4 transition-colors hover:bg-border/60 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <ul className="grid gap-2.5">
+            {profile.publicTrips.map((trip) => (
+              <li key={trip.id} className="rounded-xl border border-border/70 bg-muted/60">
+                <Link href={`/trip/${trip.id}`} className="focus-ring grid gap-x-8 gap-y-1 rounded-xl px-4 py-3.5 transition-colors hover:bg-primary-soft/60 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <span className="min-w-0">
-                    <span className="block truncate text-lg font-medium">{trip.title}</span>
+                    <span className="block truncate text-sm font-bold">{trip.title}</span>
                     <span className="block text-sm tabular-nums text-muted-foreground">
                       {new Date(trip.startDate).toLocaleDateString("vi-VN")} - {new Date(trip.endDate).toLocaleDateString("vi-VN")}
                       {trip.budgetAmount > 0 && <> · Dự trù: {new Intl.NumberFormat("vi-VN").format(trip.budgetAmount)} {trip.currency}</>}
                     </span>
                   </span>
-                  <span className="text-sm font-medium">Xem chi tiết lộ trình</span>
+                  <span className="text-xs font-semibold text-primary-ink">Xem chi tiết lộ trình →</span>
                 </Link>
               </li>
             ))}

@@ -205,11 +205,11 @@ export default function CommunityFeedView() {
   ] as const;
 
   return (
-    <div className="tripz-community">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="page-stack mx-auto w-full max-w-3xl px-[var(--space-page)] py-[var(--space-section)]">
+      <header className="glass flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Khoảnh khắc & kinh nghiệm</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          <h1 className="text-title">Khoảnh khắc & kinh nghiệm</h1>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
             Khám phá cảm hứng du lịch, những cung đường thực tế và nhật ký của các phượt thủ.
           </p>
         </div>
@@ -219,7 +219,7 @@ export default function CommunityFeedView() {
         </Button>
       </header>
 
-      <div role="group" aria-label="Lọc bài viết" className="mt-8 flex flex-wrap gap-2">
+      <div role="group" aria-label="Lọc bài viết" className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <Button
             key={tab.id}
@@ -235,20 +235,20 @@ export default function CommunityFeedView() {
       </div>
 
       {loading ? (
-        <div className="mt-8 grid gap-1" aria-busy="true" aria-label="Đang tải bảng tin cộng đồng">
+        <div className="grid gap-4" aria-busy="true" aria-label="Đang tải bảng tin cộng đồng">
           {[1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-40 rounded-lg" />
+            <Skeleton key={item} className="h-40 rounded-2xl" />
           ))}
         </div>
       ) : error ? (
-        <div className="mt-8 rounded-xl bg-muted p-6">
+        <div className="glass border-destructive/30 p-6">
           <p role="alert" className="text-sm text-destructive">{error}</p>
           <Button type="button" onClick={loadPosts} className="mt-4 min-h-11">
             Thử lại
           </Button>
         </div>
       ) : filteredPosts.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-14 text-center">
+        <div className="glass flex flex-col items-center border-dashed px-6 py-14 text-center">
           <h2 className="text-xl font-medium">Chưa có bài viết nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">Hãy là người đầu tiên chia sẻ câu chuyện hành trình hoặc kỷ niệm của bạn!</p>
           <Button type="button" onClick={() => setIsComposerOpen(true)} className="mt-5 min-h-11">
@@ -256,16 +256,16 @@ export default function CommunityFeedView() {
           </Button>
         </div>
       ) : (
-        <div className="mt-8 divide-y divide-border">
+        <div className="space-y-4">
           {filteredPosts.map((post) => (
-            <article key={post.id} className="py-8 first:pt-0">
+            <article key={post.id} className="glass p-5">
               <div className="flex items-start justify-between gap-3">
                 <Link href={`/profile/${post.authorId}`} className="focus-ring flex min-w-0 items-center gap-3 rounded">
                   {post.authorAvatar ? (
                     // eslint-disable-next-line @next/next/no-img-element -- community avatars are user-supplied URLs with no fixed host allowlist.
-                    <img src={post.authorAvatar} alt={post.authorName} className="size-10 rounded-full object-cover" />
+                    <img src={post.authorAvatar} alt={post.authorName} className="size-10 rounded-xl object-cover" />
                   ) : (
-                    <span className="flex size-10 items-center justify-center rounded-full bg-muted font-medium" aria-hidden="true">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground" aria-hidden="true">
                       {post.authorName.slice(0, 1).toUpperCase()}
                     </span>
                   )}
@@ -288,17 +288,17 @@ export default function CommunityFeedView() {
               </div>
 
               {post.tripId && (
-                <Link href={`/road/${post.tripId}`} className="focus-ring mt-4 inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-medium underline underline-offset-4">
+                <Link href={`/trip/${post.tripId}`} className="focus-ring mt-4 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary-soft px-3.5 text-sm font-semibold text-primary-ink">
                   <Compass className="size-4" aria-hidden="true" />
                   Xem lộ trình: {post.tripTitle || "Chuyến đi gắn kèm"}
                 </Link>
               )}
 
-              <h2 className="mt-3 text-2xl font-medium tracking-tight">{post.title}</h2>
+              <h2 className="mt-3 text-lg font-bold tracking-tight">{post.title}</h2>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{post.content}</p>
 
               {post.mediaUrls.length > 0 && (
-                <div className={`mt-4 grid gap-1 overflow-hidden rounded-lg ${post.mediaUrls.length === 1 ? "grid-cols-1" : post.mediaUrls.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                <div className={`mt-4 grid gap-1 overflow-hidden rounded-xl ${post.mediaUrls.length === 1 ? "grid-cols-1" : post.mediaUrls.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                   {post.mediaUrls.map((url, index) => (
                     // eslint-disable-next-line @next/next/no-img-element -- post media is user-supplied and can use approved storage hosts added at runtime.
                     <img key={index} src={url} alt={`${post.title} ảnh ${index + 1}`} className="h-64 w-full object-cover" loading="lazy" />
@@ -324,7 +324,7 @@ export default function CommunityFeedView() {
               </div>
 
               {activeCommentsPostId === post.id && (
-                <div className="mt-4 rounded-xl bg-muted p-4 sm:p-5">
+                <div className="mt-4 rounded-xl border bg-muted/60 p-4 sm:p-5">
                   <div className="space-y-4">
                     {loadingComments ? (
                       <p className="text-sm text-muted-foreground">Đang tải bình luận...</p>
@@ -362,7 +362,7 @@ export default function CommunityFeedView() {
                       onChange={(e) => setCommentInput(e.target.value)}
                       placeholder="Viết bình luận chân thành..."
                       aria-label="Viết bình luận"
-                      className="h-11 flex-1 bg-card"
+                      className="field flex-1"
                     />
                     <Button type="submit" disabled={submittingComment || !commentInput.trim()} className="min-h-11">
                       <Send aria-hidden="true" />
@@ -386,7 +386,7 @@ export default function CommunityFeedView() {
           <form onSubmit={handleCreatePost} className="mt-2 space-y-4">
             <div>
               <label htmlFor="cf-title" className="block text-sm font-medium">Tiêu đề bài viết *</label>
-              <Input id="cf-title" type="text" required placeholder="Ví dụ: 3 ngày 2 đêm săn mây Tà Xùa tuyệt đẹp..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="mt-2 h-11" />
+              <Input id="cf-title" type="text" required placeholder="Ví dụ: 3 ngày 2 đêm săn mây Tà Xùa tuyệt đẹp..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="field mt-2" />
             </div>
             <div>
               <label htmlFor="cf-content" className="block text-sm font-medium">Nội dung chia sẻ *</label>
@@ -395,16 +395,16 @@ export default function CommunityFeedView() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="cf-location" className="block text-sm font-medium">Địa điểm check-in</label>
-                <Input id="cf-location" type="text" placeholder="Ví dụ: Tà Xùa, Sơn La" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="mt-2 h-11" />
+                <Input id="cf-location" type="text" placeholder="Ví dụ: Tà Xùa, Sơn La" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="field mt-2" />
               </div>
               <div>
                 <label htmlFor="cf-media" className="block text-sm font-medium">URL ảnh đính kèm</label>
-                <Input id="cf-media" type="url" placeholder="https://images.unsplash.com/..." value={newMediaUrl} onChange={(e) => setNewMediaUrl(e.target.value)} className="mt-2 h-11" />
+                <Input id="cf-media" type="url" placeholder="https://images.unsplash.com/..." value={newMediaUrl} onChange={(e) => setNewMediaUrl(e.target.value)} className="field mt-2" />
               </div>
             </div>
             <div>
               <label htmlFor="cf-trip" className="block text-sm font-medium">ID chuyến đi đính kèm (nếu có)</label>
-              <Input id="cf-trip" type="text" placeholder="UUID chuyến đi của bạn để mọi người có thể xem lộ trình" value={newTripId} onChange={(e) => setNewTripId(e.target.value)} className="mt-2 h-11" />
+              <Input id="cf-trip" type="text" placeholder="UUID chuyến đi của bạn để mọi người có thể xem lộ trình" value={newTripId} onChange={(e) => setNewTripId(e.target.value)} className="field mt-2" />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" className="min-h-11" onClick={() => setIsComposerOpen(false)}>
@@ -434,7 +434,7 @@ export default function CommunityFeedView() {
             <form onSubmit={handleSubmitReport} className="mt-2 space-y-4">
               <div>
                 <label htmlFor="cf-reason" className="block text-sm font-medium">Lý do báo cáo</label>
-                <select id="cf-reason" value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="field mt-2 min-h-11 w-full bg-card">
+                <select id="cf-reason" value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="field mt-2">
                   <option value="SPAM">Tin rác / Quảng cáo trái phép</option>
                   <option value="INAPPROPRIATE">Nội dung phản cảm / Đồi trụy</option>
                   <option value="HARASSMENT">Quấy rối / Xúc phạm người khác</option>
