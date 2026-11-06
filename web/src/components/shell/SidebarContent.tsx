@@ -6,8 +6,9 @@ import { ArrowUpRight, LogOut, Plus } from "lucide-react";
 import { currentItem, type NavGroup, type NavItem } from "./nav-config";
 import { initials, shellConfigs, shellCrossLinks, shellSkins, type ShellUser, type ShellVariant } from "./shell-skins";
 import ThemeToggle from "./ThemeToggle";
+import { useAdminPendingCount } from "./useAdminPendingCount";
 
-function NavGroupList({ group, selectedHref, variant, onNavigate }: { group: NavGroup; selectedHref?: string; variant: ShellVariant; onNavigate?: () => void }) {
+function NavGroupList({ group, selectedHref, variant, onNavigate, pending }: { group: NavGroup; selectedHref?: string; variant: ShellVariant; onNavigate?: () => void; pending: number | null }) {
   const skin = shellSkins[variant];
   return (
     <div role="group" aria-label={group.label} className="space-y-1">
@@ -26,13 +27,13 @@ function NavGroupList({ group, selectedHref, variant, onNavigate }: { group: Nav
           >
             <item.icon className={`size-4 shrink-0 ${active ? skin.iconActive : "opacity-70"}`} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            {item.badge && (
+            {(item.href === "/admin/partners" && pending !== null ? `${pending} chờ` : item.badge) && (
               <span
                 className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[0.5625rem] ${
-                  active ? "bg-white/20" : item.badge === "Live" ? "bg-primary/15 font-bold text-primary-ink" : "bg-muted text-muted-foreground"
+                  active ? "bg-white/20" : item.badge === "Live" || (item.href === "/admin/partners" && pending) ? "bg-primary/15 font-bold text-primary-ink" : "bg-muted text-muted-foreground"
                 }`}
               >
-                {item.badge}
+                {item.href === "/admin/partners" && pending !== null ? `${pending} chờ` : item.badge}
               </span>
             )}
           </Link>
@@ -49,6 +50,7 @@ export default function SidebarContent({ variant, user, onNavigate }: { variant:
   const pathname = usePathname() || "";
   const selected = currentItem(pathname, config);
   const cross = shellCrossLinks[variant];
+  const pending = useAdminPendingCount(variant === "admin");
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-between gap-5">
@@ -81,7 +83,7 @@ export default function SidebarContent({ variant, user, onNavigate }: { variant:
 
         <nav aria-label={`Điều hướng ${config.area.toLowerCase()}`} className="space-y-4">
           {config.groups.map((group) => (
-            <NavGroupList key={group.label} group={group} selectedHref={selected?.href} variant={variant} onNavigate={onNavigate} />
+            <NavGroupList key={group.label} group={group} selectedHref={selected?.href} variant={variant} onNavigate={onNavigate} pending={pending} />
           ))}
         </nav>
       </div>
