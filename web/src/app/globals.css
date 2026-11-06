@@ -409,3 +409,53 @@
     radial-gradient(24rem 24rem at -4rem -4rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
     radial-gradient(20rem 20rem at calc(100% - 3rem) 4rem, color-mix(in oklab, oklch(0.9 0.06 205) 40%, transparent), transparent 70%);
 }
+
+/* Form field in the workbench style: muted fill that turns white with a sky border on focus. */
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--input);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  outline: none;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+  &:focus-visible {
+    background: var(--card);
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 45%, transparent);
+  }
+}
+
+/* Numbered stop pin used on the route map. */
+.route-marker {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.3);
+}

@@ -157,8 +157,8 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
   ];
 
   return (
-    <section aria-labelledby="collaboration-title">
-      <h2 id="collaboration-title" className="text-2xl font-medium tracking-tight">
+    <section aria-labelledby="collaboration-title" className="glass p-5">
+      <h2 id="collaboration-title" className="flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
         Cộng tác viên
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Cùng lập kế hoạch với bạn đồng hành.</p>
@@ -174,14 +174,14 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="h-11 min-w-0 sm:flex-1"
+          className="min-w-0 sm:flex-1"
           placeholder="email@example.com"
         />
         <select
           aria-label="Quyền lời mời"
           value={permission}
           onChange={(event) => setPermission(event.target.value as "VIEW" | "EDIT")}
-          className="field min-h-11 bg-card sm:w-auto"
+          className="field sm:w-auto"
         >
           <option value="VIEW">Chỉ xem</option>
           <option value="EDIT">Có thể sửa</option>
@@ -192,7 +192,7 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
       </form>
 
       {shareLink && (
-        <div className="mt-3 rounded-lg bg-muted p-3 text-sm text-success" role="status">
+        <div className="mt-3 rounded-xl border border-success/30 bg-success-soft p-3 text-sm text-success" role="status">
           Đã tạo lời mời. Liên kết có thể đã được sao chép; bạn cũng có thể{" "}
           <a className="font-medium underline" href={shareLink}>
             mở liên kết mời
@@ -202,7 +202,7 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
       )}
 
       <div className="mt-8">
-        <h3 className="text-lg font-medium">
+        <h3 className="text-sm font-bold">
           Thành viên
           <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{memberRows.length}</span>
         </h3>
@@ -221,13 +221,13 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
           <p className="mt-4 text-sm text-muted-foreground">Không có thành viên phù hợp.</p>
         ) : (
           <ul className="mt-3 grid gap-1" aria-label="Thành viên chuyến đi">
-            {visibleMembers.map((member, index) => {
+            {visibleMembers.map((member) => {
               const memberBusy = pendingAction === `member:${member.userId}`;
               const label = memberLabel(member);
               return (
                 <li
                   key={member.userId}
-                  className={`flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-2 text-sm ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}
+                  className={`flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/60 px-4 py-2 text-sm`}
                 >
                   <strong className="min-w-0 font-medium">{label}</strong>
                   {member.role === "MEMBER" && (
@@ -242,7 +242,7 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
                             event.target.value as "VIEW" | "EDIT",
                           )
                         }
-                        className="field min-h-9 w-auto bg-card py-1"
+                        className="field min-h-9 w-auto py-1"
                       >
                         <option value="VIEW">Chỉ xem</option>
                         <option value="EDIT">Có thể sửa</option>
@@ -270,7 +270,7 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
 
       {invitations.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-lg font-medium">
+          <h3 className="text-sm font-bold">
             Lời mời
             <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{invitationRows.length}</span>
           </h3>
@@ -381,7 +381,7 @@ function ListControls({
         placeholder={searchLabel}
         value={query}
         onChange={(event) => onQuery(event.target.value)}
-        className="h-11 sm:w-64"
+        className="sm:w-64"
       />
     </div>
   );
