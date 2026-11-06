@@ -1,28 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Eye, Map as MapIcon, MapPin, Navigation, Share2, Trash2, Wallet, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
 import {
   getTrip,
   moveStop,
   removeStop,
   reorderStops,
-  updateStop,
   updateTripVisibility,
 } from "@/features/trip-planning/api/trips";
 import type { TripDetail } from "@/features/trip-planning/api/trip-model";
 import PlaceSearch from "./PlaceSearch";
 import CollaborationPanel from "./CollaborationPanel";
+import DayTabs from "./planner/DayTabs";
+import MapPanel from "./planner/MapPanel";
+import PlannerHeader from "./planner/PlannerHeader";
+import StopCard from "./planner/StopCard";
+import StopControls from "./planner/StopControls";
+import VisibilityPanel from "./planner/VisibilityPanel";
 import { trackAnalytics } from "@/lib/analytics/analytics";
 import FeedbackState from "@/components/ui/FeedbackState";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
-const RouteMap = dynamic(() => import("./RouteMap"), { ssr: false, loading: () => <div className="h-full min-h-64 animate-pulse rounded-2xl bg-muted p-6 text-sm text-muted-foreground">Đang tải bản đồ…</div> });
 type State = { kind: "loading" } | { kind: "ready"; trip: TripDetail } | { kind: "missing" } | { kind: "forbidden" } | { kind: "error"; message: string };
 
 export default function TripEditorView({ tripId }: { tripId: string }) {
@@ -144,48 +146,9 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
   const visibilityLabel = trip.visibility === "PUBLISHED" ? "Công khai" : trip.visibility === "UNLISTED" ? "Có liên kết" : "Riêng tư";
   const roleLabel = trip.role === "OWNER" ? "Chủ chuyến đi" : canEdit ? "Thành viên có thể chỉnh sửa" : "Thành viên chỉ xem";
 
-
-  const selectedStop = activeDay.stops.find((stop) => stop.id === selectedStopId) ?? activeDay.stops[0];
-  const roleTone = trip.role === "OWNER" ? "border-primary/20 bg-primary-soft text-primary-ink" : canEdit ? "border-teal/20 bg-teal-soft text-teal" : "border-warning/30 bg-warning-soft text-warning";
-
   return (
     <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
-      {/* Trip header: breadcrumb, role badge, title, facts and actions */}
-      <header className="glass flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Link href="/trips" className="focus-ring rounded font-medium text-muted-foreground hover:text-primary">
-              Chuyến đi
-            </Link>
-            <span className="text-border" aria-hidden="true">/</span>
-            <span className={`rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold uppercase ${roleTone}`}>{roleLabel}</span>
-            <span className="rounded-lg bg-muted px-2 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground">{visibilityLabel}</span>
-          </div>
-          <h1 className="text-title break-words">{trip.title}</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {trip.description || "Thêm các điểm dừng để biến ý tưởng thành một hành trình rõ ràng."}
-          </p>
-          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-xs text-muted-foreground">
-            <Fact icon={CalendarDays} label="Thời gian" value={`${trip.days.length} ngày`} />
-            <Fact icon={MapPin} label="Điểm dừng" value={`${totalStops} nơi`} />
-            <Fact icon={Wallet} label="Dự toán" value={`${trip.budgetAmount.toLocaleString("vi-VN")} ${trip.currency}`} strong />
-            <Fact icon={CheckCircle2} label="Hoàn thiện" value={`${completion}%`} />
-          </dl>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {canEdit ? (
-            <Button asChild className="bg-teal text-teal-foreground hover:bg-teal/90">
-              <Link href={`/road/${trip.id}`}>
-                <Navigation aria-hidden="true" /> Bắt đầu chuyến đi
-              </Link>
-            </Button>
-          ) : (
-            <span className="inline-flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2 text-xs font-semibold text-warning">
-              <Eye className="size-4" aria-hidden="true" /> Chế độ chỉ xem
-            </span>
-          )}
-        </div>
-      </header>
+      <PlannerHeader trip={trip} canEdit={canEdit} roleLabel={roleLabel} visibilityLabel={visibilityLabel} totalStops={totalStops} completion={completion} />
 
       {conflictNotice && (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft p-4 text-sm">
@@ -197,78 +160,26 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
       )}
 
       {trip.role === "OWNER" && (
-        <section className="glass p-5" aria-labelledby="visibility-controls-title">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 id="visibility-controls-title" className="flex items-center gap-2 text-sm font-bold">
-                <Share2 className="size-4 text-primary" aria-hidden="true" /> Chế độ chia sẻ
-              </h2>
-              <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                {trip.visibility === "PUBLISHED"
-                  ? "Chuyến đi đang hiển thị công khai trên Khám phá cộng đồng. Bất kỳ ai cũng có thể xem và nhân bản."
-                  : trip.visibility === "UNLISTED"
-                    ? "Chuyến đi không xuất hiện công khai nhưng bất kỳ ai có đường liên kết đều xem được."
-                    : "Chuyến đi hoàn toàn riêng tư. Chỉ bạn và thành viên được mời mới có quyền truy cập."}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Chọn chế độ hiển thị"
-                disabled={visibilitySaving}
-                value={trip.visibility ?? "PRIVATE"}
-                onChange={(e) => void handleVisibilityChange(e.target.value as "PRIVATE" | "UNLISTED" | "PUBLISHED")}
-                className="field w-auto min-w-44"
-              >
-                <option value="PRIVATE">Riêng tư</option>
-                <option value="UNLISTED">Có liên kết</option>
-                <option value="PUBLISHED">Công khai cộng đồng</option>
-              </select>
-              {(trip.visibility === "UNLISTED" || trip.visibility === "PUBLISHED") && (
-                <Button type="button" variant="outline" onClick={() => void copyShareLink()}>
-                  {copiedLink ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  {copiedLink ? "Đã sao chép!" : "Sao chép liên kết"}
-                </Button>
-              )}
-            </div>
-          </div>
-          {visibilityError && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {visibilityError}
-            </p>
-          )}
-        </section>
+        <VisibilityPanel
+          visibility={trip.visibility}
+          saving={visibilitySaving}
+          error={visibilityError}
+          copied={copiedLink}
+          onChange={(next) => void handleVisibilityChange(next)}
+          onCopy={() => void copyShareLink()}
+        />
       )}
 
-      {/* Split view: itinerary on the left, sticky map with the selected stop on the right */}
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-12">
         <div className="min-w-0 space-y-4 xl:col-span-7">
-          <nav aria-label="Các ngày trong chuyến đi">
-            <h2 className="sr-only">Lịch trình</h2>
-            <div className="scroll-x flex gap-2.5 pb-1 xl:grid xl:grid-cols-[repeat(auto-fit,minmax(0,1fr))] xl:overflow-visible">
-              {trip.days.map((day, index) => {
-                const active = index === dayIndex;
-                return (
-                  <button
-                    type="button"
-                    key={day.id}
-                    aria-pressed={active}
-                    onClick={() => {
-                      setDayIndex(index);
-                      setSelectedStopId(undefined);
-                    }}
-                    className={`focus-ring min-w-36 shrink-0 rounded-2xl border p-3 text-left transition-all xl:min-w-0 ${
-                      active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "glass hover:bg-card"
-                    }`}
-                  >
-                    <span className="block truncate text-xs font-bold">Ngày {day.dayIndex}</span>
-                    <span className={`mt-0.5 block truncate text-[0.6875rem] tabular-nums ${active ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                      {day.date} · {day.stops.length} điểm
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+          <DayTabs
+            days={trip.days}
+            activeIndex={dayIndex}
+            onSelect={(index) => {
+              setDayIndex(index);
+              setSelectedStopId(undefined);
+            }}
+          />
 
           <section aria-labelledby="day-title" className="glass space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -311,42 +222,22 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
                     key={stop.id}
                     stop={stop}
                     tripId={trip.id}
-                    selected={selectedStop?.id === stop.id}
+                    selected={(selectedStopId ? selectedStopId === stop.id : index === 0)}
                     onSelect={() => setSelectedStopId(stop.id)}
                     editable={canEdit}
                     onRefresh={load}
                     controls={
-                      <>
-                        <Button type="button" variant="outline" size="sm" aria-label={`Đưa ${stop.name} lên`} disabled={index === 0 || busyStopId !== undefined} onClick={() => void reorder(stop.id, -1)}>
-                          <ChevronUp aria-hidden="true" /> Lên
-                        </Button>
-                        <Button type="button" variant="outline" size="sm" aria-label={`Đưa ${stop.name} xuống`} disabled={index === activeDay.stops.length - 1 || busyStopId !== undefined} onClick={() => void reorder(stop.id, 1)}>
-                          <ChevronDown aria-hidden="true" /> Xuống
-                        </Button>
-                        {trip.days.length > 1 && (
-                          <select
-                            aria-label={`Chuyển ${stop.name} sang ngày khác`}
-                            value=""
-                            disabled={busyStopId !== undefined}
-                            onChange={(event) => {
-                              if (event.target.value) void move(stop.id, event.target.value);
-                            }}
-                            className="field min-h-9 w-auto py-1 text-xs"
-                          >
-                            <option value="">Chuyển sang ngày…</option>
-                            {trip.days
-                              .filter((day) => day.id !== activeDay.id)
-                              .map((day) => (
-                                <option key={day.id} value={day.id}>
-                                  Ngày {day.dayIndex} · {day.date}
-                                </option>
-                              ))}
-                          </select>
-                        )}
-                        <Button type="button" variant="outline" size="sm" aria-label={`Xóa ${stop.name}`} disabled={busyStopId !== undefined} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setStopToRemove({ id: stop.id, name: stop.name })}>
-                          <Trash2 aria-hidden="true" /> Xóa
-                        </Button>
-                      </>
+                      <StopControls
+                        stop={stop}
+                        index={index}
+                        count={activeDay.stops.length}
+                        days={trip.days}
+                        activeDayId={activeDay.id}
+                        busy={busyStopId !== undefined}
+                        onReorder={(id, direction) => void reorder(id, direction)}
+                        onMove={(id, target) => void move(id, target)}
+                        onRemove={setStopToRemove}
+                      />
                     }
                   />
                 ))}
@@ -359,31 +250,7 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
           {trip.role === "OWNER" && <CollaborationPanel tripId={trip.id} />}
         </div>
 
-        <section aria-labelledby="map-title" className="min-w-0 xl:sticky xl:top-5 xl:col-span-5">
-          <div className="glass flex h-[min(44rem,calc(100dvh-8rem))] min-h-96 flex-col gap-3 overflow-hidden p-3">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <h2 id="map-title" className="flex items-center gap-2 text-xs font-bold">
-                <MapIcon className="size-4 text-primary" aria-hidden="true" /> Bản đồ ngày {activeDay.dayIndex}
-              </h2>
-              <span className="rounded-lg bg-foreground/85 px-2.5 py-1 font-mono text-[0.6875rem] text-background">{activeDay.stops.length} điểm</span>
-            </div>
-            <div className="min-h-0 flex-1">
-              <RouteMap stops={activeDay.stops} />
-            </div>
-            {selectedStop && (
-              <div className="space-y-1.5 rounded-2xl border bg-card/95 p-3.5 text-xs shadow-sm">
-                <span className="inline-block rounded-lg border border-primary/20 bg-primary-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary-ink">
-                  Điểm dừng đang chọn · #{selectedStop.stopIndex}
-                </span>
-                <p className="text-sm font-bold">{selectedStop.name}</p>
-                <p className="text-muted-foreground">{selectedStop.address}</p>
-                <p className="font-mono text-[0.6875rem] text-muted-foreground/80">
-                  {selectedStop.latitude.toFixed(4)}° N, {selectedStop.longitude.toFixed(4)}° E
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
+        <MapPanel day={activeDay} selectedStopId={selectedStopId} />
       </div>
 
       <ConfirmDialog
@@ -400,91 +267,5 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
         }}
       />
     </div>
-  );
-}
-
-function Fact({ icon: Icon, label, value, strong }: { icon: LucideIcon; label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <Icon className="size-3.5 text-primary" aria-hidden="true" />
-      <dt className="sr-only">{label}</dt>
-      <dd className={strong ? "font-semibold text-foreground" : ""}>{value}</dd>
-    </div>
-  );
-}
-
-function StopCard({
-  stop,
-  tripId,
-  selected,
-  onSelect,
-  editable,
-  controls,
-  onRefresh,
-}: {
-  stop: TripDetail["days"][number]["stops"][number];
-  tripId: string;
-  selected: boolean;
-  onSelect: () => void;
-  editable: boolean;
-  controls: ReactNode;
-  onRefresh: () => Promise<void>;
-}) {
-  const [notes, setNotes] = useState(stop.notes ?? "");
-  const [status, setStatus] = useState<"saved" | "saving" | "failed">("saved");
-  useEffect(() => {
-    if (!editable || notes === (stop.notes ?? "")) return;
-    const timer = window.setTimeout(async () => {
-      setStatus("saving");
-      try {
-        await updateStop(tripId, { ...stop, notes: notes || null });
-        setStatus("saved");
-        await onRefresh();
-      } catch {
-        setStatus("failed");
-      }
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [editable, notes, onRefresh, stop, tripId]);
-
-  return (
-    <li
-      onClick={onSelect}
-      className={`relative cursor-pointer rounded-xl border p-4 transition-all ${
-        selected ? "border-primary/60 bg-primary-soft/70 shadow-xs" : "border-border/80 bg-muted/60 hover:bg-card"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute top-4 -left-[1.85rem] grid size-5 place-items-center rounded-full border-2 border-card text-[0.625rem] font-bold shadow-xs ${
-          selected ? "bg-primary text-primary-foreground" : "bg-slate-300 text-slate-800"
-        }`}
-      >
-        {stop.stopIndex}
-      </span>
-      <div className="min-w-0">
-        <h3 className="text-sm font-bold">
-          <span className="sr-only">Điểm dừng {stop.stopIndex}: </span>
-          {stop.name}
-        </h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">{stop.address}</p>
-        {editable ? (
-          <label className="mt-3 block text-xs font-semibold" onClick={(event) => event.stopPropagation()}>
-            Ghi chú
-            <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} className="field mt-1 min-h-20" aria-describedby={`${stop.id}-save`} placeholder="Mẹo đường đi, thời điểm phù hợp…" />
-          </label>
-        ) : (
-          stop.notes && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{stop.notes}</p>
-        )}
-        <p id={`${stop.id}-save`} role="status" aria-live="polite" className={`mt-2 text-[0.6875rem] ${status === "failed" ? "text-destructive" : "text-muted-foreground"}`}>
-          {status === "saving" ? "Đang lưu ghi chú…" : status === "failed" ? "Không thể lưu. Chỉnh sửa vẫn được giữ ở đây; hãy thử lại hoặc tải lại." : "Đã lưu"}
-        </p>
-        {editable && (
-          <div className="mt-2 flex flex-wrap gap-2" onClick={(event) => event.stopPropagation()}>
-            {controls}
-          </div>
-        )}
-      </div>
-    </li>
   );
 }
