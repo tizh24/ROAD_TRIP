@@ -24,10 +24,10 @@ const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)
 
 function PaymentSkeleton() {
   return (
-    <div className="page-shell max-w-3xl px-4 py-10 sm:px-6" aria-busy="true" aria-label="Đang tải">
+    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0" aria-busy="true" aria-label="Đang tải">
       <Skeleton className="h-9 w-64" />
-      <Skeleton className="mt-8 h-24 rounded-lg" />
-      <Skeleton className="mt-1 h-24 rounded-lg" />
+      <Skeleton className="mt-8 h-24 rounded-2xl" />
+      <Skeleton className="mt-1 h-24 rounded-2xl" />
     </div>
   );
 }
@@ -74,9 +74,9 @@ function PaymentContent() {
 
   if (!orderId || !order) {
     return (
-      <div className="tripz-payment">
-        <header>
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Các giao dịch của bạn</h1>
+      <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+        <header className="glass p-5">
+          <h1 className="text-title">Các giao dịch của bạn</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             Danh sách các đơn in Travel Book và dịch vụ đối tác bạn đã tạo.
           </p>
@@ -89,19 +89,19 @@ function PaymentContent() {
         )}
 
         {orders.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-14 text-center">
-            <h2 className="text-lg font-medium">Chưa có giao dịch nào</h2>
+          <div className="glass flex flex-col items-center border-dashed px-6 py-14 text-center">
+            <h2 className="text-sm font-bold">Chưa có giao dịch nào</h2>
             <p className="mt-1 text-sm text-muted-foreground">Bạn chưa có đơn đặt in Travel Book hoặc thanh toán nào đang chờ.</p>
             <Button asChild className="mt-6 min-h-11">
               <Link href="/trips">Về danh sách chuyến đi</Link>
             </Button>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-1">
-            {orders.map((ord, index) => (
+          <ul className="grid gap-3">
+            {orders.map((ord) => (
               <li
                 key={ord.id}
-                className={`flex flex-col justify-between gap-4 rounded-lg px-5 py-4 sm:flex-row sm:items-center ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}
+                className={`flex flex-col justify-between gap-4 glass px-5 py-4 sm:flex-row sm:items-center`}
               >
                 <div className="min-w-0">
                   <h2 className="truncate text-base font-medium">{ord.title}</h2>
@@ -114,7 +114,7 @@ function PaymentContent() {
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-lg font-medium tabular-nums">{money(ord.amount)}</span>
+                  <span className="text-sm font-bold tabular-nums">{money(ord.amount)}</span>
                   {ord.status === "PENDING" && (
                     <Button asChild size="sm" className="min-h-11">
                       <Link href={`/payment?orderId=${ord.id}`}>
@@ -133,7 +133,7 @@ function PaymentContent() {
 
   if (paymentSuccess) {
     return (
-      <div className="tripz-payment tripz-payment--narrow">
+      <div className="glass mx-auto my-[var(--space-section)] w-[min(40rem,calc(100%-2rem))] p-6 lg:my-0 lg:w-full lg:max-w-2xl">
         <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
         <h1 className="mt-4 text-3xl font-medium tracking-tight">Thanh toán thành công!</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -147,8 +147,8 @@ function PaymentContent() {
             ["Số tiền đã trả", <span key="amount" className="tabular-nums">{money(order.amount)}</span>],
             ["Phương thức", order.paymentMethod || selectedMethod],
             ["Mã giao dịch", <span key="ref" className="font-mono">{order.paymentRef || "Chưa được cung cấp"}</span>],
-          ].map(([label, value], index) => (
-            <div key={String(label)} className={`flex justify-between gap-4 rounded-lg px-4 py-3 ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
+          ].map(([label, value]) => (
+            <div key={String(label)} className="flex justify-between gap-4 rounded-xl border border-border/70 bg-muted/60 px-4 py-3">
               <dt className="text-muted-foreground">{label}</dt>
               <dd className="text-right font-medium">{value}</dd>
             </div>
@@ -172,13 +172,13 @@ function PaymentContent() {
   }
 
   return (
-    <div className="tripz-payment tripz-payment--narrow">
+    <div className="glass mx-auto my-[var(--space-section)] w-[min(40rem,calc(100%-2rem))] p-6 lg:my-0 lg:w-full lg:max-w-2xl">
       <header>
         <p className="text-sm text-muted-foreground">Cổng thanh toán an toàn</p>
         <h1 className="mt-1 text-3xl font-medium tracking-tight">{order.title}</h1>
         <dl className="mt-6">
           <dt className="text-sm text-muted-foreground">Tổng số tiền cần thanh toán</dt>
-          <dd className="mt-1 text-4xl font-medium tabular-nums tracking-tight">{money(order.amount)}</dd>
+          <dd className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{money(order.amount)}</dd>
         </dl>
       </header>
 
@@ -188,7 +188,7 @@ function PaymentContent() {
           {methods.map((method) => (
             <label
               key={method.id}
-              className="flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-lg bg-muted px-5 py-3 transition-colors hover:bg-border has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+              className="flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/60 px-5 py-3 transition-all hover:bg-card has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:text-primary-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{method.title}</span>

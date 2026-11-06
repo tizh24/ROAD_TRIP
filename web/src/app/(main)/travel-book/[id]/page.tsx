@@ -123,11 +123,11 @@ export default function TravelBookPage({
 
   if (loading) {
     return (
-      <div className="page-shell max-w-5xl px-4 py-10 sm:px-6" aria-busy="true" aria-label="Đang tải">
-        <Skeleton className="h-9 w-72" />
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <Skeleton className="aspect-[3/4] rounded-xl lg:col-span-5" />
-          <Skeleton className="h-96 rounded-xl lg:col-span-7" />
+      <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0" aria-busy="true" aria-label="Đang tải">
+        <Skeleton className="h-24 rounded-2xl" />
+        <div className="grid gap-5 lg:grid-cols-12">
+          <Skeleton className="aspect-[3/4] rounded-2xl lg:col-span-5" />
+          <Skeleton className="h-96 rounded-2xl lg:col-span-7" />
         </div>
       </div>
     );
@@ -135,10 +135,10 @@ export default function TravelBookPage({
 
   if (error || !book) {
     return (
-      <div className="page-shell max-w-md px-4 py-20 text-center">
-        <h2 className="text-xl font-medium">Không thể mở Travel Book</h2>
+      <div className="glass mx-auto my-16 w-[min(28rem,calc(100%-2rem))] p-8 text-center">
+        <h2 className="text-title">Không thể mở Travel Book</h2>
         <p className="mt-2 text-sm text-muted-foreground">{error || "Hành trình chưa có kỷ niệm để tạo sách."}</p>
-        <Button type="button" className="mt-6 min-h-11" onClick={() => router.back()}>
+        <Button type="button" className="mt-6" onClick={() => router.back()}>
           Quay lại
         </Button>
       </div>
@@ -149,35 +149,37 @@ export default function TravelBookPage({
   const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 
   return (
-    <div className="tripz-book">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+      <header className="glass flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-primary-ink">Travel Book · In sách hành trình</p>
+          <h1 className="text-title">In ấn kỷ niệm hành trình</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Biến toàn bộ hình ảnh, toạ độ cung đường và nhật ký thành một cuốn sách ảnh cầm tay.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => router.back()}
-          className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="focus-ring inline-flex items-center gap-1.5 rounded text-xs font-semibold text-muted-foreground hover:text-primary"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> Quay lại kỷ niệm chuyến đi
         </button>
         {book.status !== "DRAFT" && (
-          <p className="inline-flex items-center gap-2 text-sm text-success">
+          <p className="inline-flex items-center gap-2 rounded-lg border border-success/30 bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
             <CheckCircle2 className="size-4" aria-hidden="true" />
             Trạng thái: Đã đặt in ({book.status})
           </p>
         )}
-      </div>
-
-      <header className="mt-4">
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">In ấn kỷ niệm hành trình</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Biến toàn bộ hình ảnh, toạ độ cung đường và nhật ký thành một cuốn sách ảnh cầm tay.
-        </p>
+        </div>
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <aside className="lg:col-span-5">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <aside className="glass p-5 lg:col-span-5">
           <div className="lg:sticky lg:top-6">
-            <p className="text-sm text-muted-foreground">Mô phỏng bản in thực tế ({format})</p>
-            <div className="relative mt-3 flex aspect-[3/4] w-full flex-col justify-between overflow-hidden rounded-xl bg-primary p-6 text-primary-foreground">
+            <p className="text-xs text-muted-foreground">Mô phỏng bản in thực tế ({format})</p>
+            <div className="relative mt-3 flex aspect-[3/4] w-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-sky-600 via-sky-500 to-cyan-500 p-6 text-white shadow-md">
               {coverPhotoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- a travel-book cover can reference user-uploaded media from variable hosts.
                 <img src={coverPhotoUrl} alt="Cover" className="absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-overlay" />
@@ -193,13 +195,13 @@ export default function TravelBookPage({
               <div className="relative z-10 border-t border-primary-foreground/20 pt-3 text-center text-xs opacity-60">Tuyển tập kỷ niệm phượt</div>
             </div>
 
-            <dl className="mt-4 grid gap-1 text-sm">
+            <dl className="mt-4 grid gap-2 text-sm">
               {[
                 ["Quy cách in", selectedPricing.label],
                 ["Số trang", `${book.pageCount} trang màu cao cấp`],
                 ["Đóng gói", "Hộp quà tặng Tripz bảo vệ"],
-              ].map(([label, value], index) => (
-                <div key={label} className={`flex justify-between gap-4 rounded-lg px-4 py-3 ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
+              ].map(([label, value]) => (
+                <div key={label} className={`flex justify-between gap-4 rounded-xl border border-border/70 bg-muted/60 px-4 py-3`}>
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="text-right font-medium">{value}</dd>
                 </div>
@@ -208,16 +210,16 @@ export default function TravelBookPage({
           </div>
         </aside>
 
-        <form onSubmit={handleOrder} className="space-y-10 lg:col-span-7">
+        <form onSubmit={handleOrder} className="glass space-y-8 p-5 lg:col-span-7">
           <fieldset>
-            <legend className="text-lg font-medium">1. Chọn định dạng xuất bản</legend>
+            <legend className="text-sm font-bold">1. Chọn định dạng xuất bản</legend>
             <div className="mt-4 grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-2">
               {(Object.keys(formatPricing) as Array<keyof typeof formatPricing>).map((fmtKey) => {
                 const item = formatPricing[fmtKey];
                 return (
                   <label
                     key={fmtKey}
-                    className="flex cursor-pointer flex-col rounded-lg bg-muted p-4 transition-colors hover:bg-border has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+                    className="flex cursor-pointer flex-col rounded-xl border border-border/80 bg-muted/60 p-4 transition-all hover:bg-card has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:text-primary-ink has-[:checked]:shadow-xs has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
                   >
                     <input type="radio" name="book-format" value={fmtKey} checked={format === fmtKey} onChange={() => setFormat(fmtKey)} className="sr-only" />
                     <span className="text-sm font-medium">{item.label}</span>
@@ -230,54 +232,54 @@ export default function TravelBookPage({
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="text-lg font-medium">2. Tuỳ chỉnh bìa và tiêu đề</legend>
+            <legend className="text-sm font-bold">2. Tuỳ chỉnh bìa và tiêu đề</legend>
             <div className="pt-1">
-              <label htmlFor="tb-title" className="block text-sm font-medium">Tên sách in *</label>
-              <Input id="tb-title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 h-11" />
+              <label htmlFor="tb-title" className="block text-xs font-semibold">Tên sách in *</label>
+              <Input id="tb-title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className="field mt-1.5" />
             </div>
             <div>
-              <label htmlFor="tb-subtitle" className="block text-sm font-medium">Tiêu đề phụ / Lời đề tựa</label>
-              <Input id="tb-subtitle" type="text" placeholder="Ví dụ: Cung đường hạnh phúc 2026..." value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="mt-2 h-11" />
+              <label htmlFor="tb-subtitle" className="block text-xs font-semibold">Tiêu đề phụ / Lời đề tựa</label>
+              <Input id="tb-subtitle" type="text" placeholder="Ví dụ: Cung đường hạnh phúc 2026..." value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="field mt-1.5" />
             </div>
             <div>
-              <label htmlFor="tb-cover" className="block text-sm font-medium">URL ảnh bìa (tuỳ chọn)</label>
-              <Input id="tb-cover" type="url" placeholder="https://..." value={coverPhotoUrl} onChange={(e) => setCoverPhotoUrl(e.target.value)} className="mt-2 h-11" />
+              <label htmlFor="tb-cover" className="block text-xs font-semibold">URL ảnh bìa (tuỳ chọn)</label>
+              <Input id="tb-cover" type="url" placeholder="https://..." value={coverPhotoUrl} onChange={(e) => setCoverPhotoUrl(e.target.value)} className="field mt-1.5" />
             </div>
           </fieldset>
 
           {format !== "DIGITAL_PDF" && (
             <fieldset className="space-y-4">
-              <legend className="text-lg font-medium">3. Địa chỉ giao nhận sách in</legend>
+              <legend className="text-sm font-bold">3. Địa chỉ giao nhận sách in</legend>
               <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="tb-name" className="block text-sm font-medium">Họ tên người nhận *</label>
-                  <Input id="tb-name" type="text" required placeholder="Nguyễn Văn A" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} className="mt-2 h-11" />
+                  <label htmlFor="tb-name" className="block text-xs font-semibold">Họ tên người nhận *</label>
+                  <Input id="tb-name" type="text" required placeholder="Nguyễn Văn A" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} className="field mt-1.5" />
                 </div>
                 <div>
-                  <label htmlFor="tb-phone" className="block text-sm font-medium">Số điện thoại *</label>
-                  <Input id="tb-phone" type="tel" required placeholder="0912345678" value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-2 h-11" />
+                  <label htmlFor="tb-phone" className="block text-xs font-semibold">Số điện thoại *</label>
+                  <Input id="tb-phone" type="tel" required placeholder="0912345678" value={phone} onChange={(e) => setPhone(e.target.value)} className="field mt-1.5" />
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label htmlFor="tb-address" className="block text-sm font-medium">Địa chỉ nhà / số đường *</label>
-                  <Input id="tb-address" type="text" required placeholder="Số 45 ngõ 12 Đường Cầu Giấy..." value={address} onChange={(e) => setAddress(e.target.value)} className="mt-2 h-11" />
+                  <label htmlFor="tb-address" className="block text-xs font-semibold">Địa chỉ nhà / số đường *</label>
+                  <Input id="tb-address" type="text" required placeholder="Số 45 ngõ 12 Đường Cầu Giấy..." value={address} onChange={(e) => setAddress(e.target.value)} className="field mt-1.5" />
                 </div>
                 <div>
-                  <label htmlFor="tb-city" className="block text-sm font-medium">Tỉnh / Thành phố *</label>
-                  <Input id="tb-city" type="text" required value={city} onChange={(e) => setCity(e.target.value)} className="mt-2 h-11" />
+                  <label htmlFor="tb-city" className="block text-xs font-semibold">Tỉnh / Thành phố *</label>
+                  <Input id="tb-city" type="text" required value={city} onChange={(e) => setCity(e.target.value)} className="field mt-1.5" />
                 </div>
               </div>
             </fieldset>
           )}
 
-          <div className="flex flex-col justify-between gap-4 rounded-xl bg-muted p-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary-soft/70 p-5 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm text-muted-foreground">Tổng tiền thanh toán</p>
-              <p className="text-3xl font-medium tabular-nums tracking-tight">{money(selectedPricing.price)}</p>
+              <p className="text-2xl font-bold tabular-nums tracking-tight text-primary-ink">{money(selectedPricing.price)}</p>
               <p className="text-sm text-success">Miễn phí vận chuyển toàn quốc</p>
             </div>
-            <Button type="submit" size="lg" disabled={ordering || !title.trim()} className="min-h-12">
+            <Button type="submit" size="lg" disabled={ordering || !title.trim()}>
               <CreditCard aria-hidden="true" />
               {ordering ? "Đang xử lý..." : "Tiến hành thanh toán"}
             </Button>

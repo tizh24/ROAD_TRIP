@@ -74,7 +74,7 @@ export default function AdminSettingsPanel() {
             placeholder="Tìm theo tên hoặc email người dùng..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-11 pl-9"
+            className="field pl-9"
           />
         </div>
         <Button type="button" variant="outline" className="min-h-11" onClick={loadUsers}>
@@ -93,34 +93,34 @@ export default function AdminSettingsPanel() {
       {loading ? (
         <div className="mt-6 grid gap-1" aria-busy="true" aria-label="Đang tải danh sách tài khoản">
           {[1, 2, 3, 4].map((item) => (
-            <Skeleton key={item} className="h-16 rounded-lg" />
+            <Skeleton key={item} className="h-16 rounded-2xl" />
           ))}
         </div>
       ) : error ? (
-        <div className="mt-6 rounded-xl bg-muted p-6">
+        <div className="glass mt-6 p-6">
           <p role="alert" className="text-sm text-destructive">{error}</p>
           <Button type="button" className="mt-4 min-h-11" onClick={loadUsers}>Thử lại</Button>
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border px-6 py-14 text-center">
+        <div className="mt-6 glass border-dashed px-6 py-14 text-center">
           <p className="text-base font-medium">Không tìm thấy người dùng phù hợp</p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <div className="glass scroll-x mt-6 p-2">
           <table className="w-full min-w-[44rem] text-left text-sm">
             <thead>
               <tr className="text-muted-foreground">
-                <th scope="col" className="px-4 pb-2 font-normal">Người dùng</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Email liên kết</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Trạng thái</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Ngày tham gia</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Vai trò nền tảng</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Người dùng</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Email liên kết</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Trạng thái</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Ngày tham gia</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Vai trò nền tảng</th>
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map((user, index) => (
-                <tr key={user.id} className={index % 2 === 0 ? "bg-muted" : "bg-muted/50"}>
-                  <td className="rounded-l-lg px-4 py-3">
+              {filteredUsers.map((user) => (
+                <tr key={user.id} className="border-t border-border/70 transition-colors hover:bg-primary-soft/40">
+                  <td className="px-4 py-3">
                     <div className="font-medium">{user.fullName}</div>
                     <div className="max-w-[200px] truncate font-mono text-xs text-muted-foreground">{user.id}</div>
                   </td>
@@ -131,7 +131,7 @@ export default function AdminSettingsPanel() {
                     </span>
                   </td>
                   <td className="px-4 py-3 tabular-nums text-muted-foreground">{new Date(user.createdAt).toLocaleDateString("vi-VN")}</td>
-                  <td className="rounded-r-lg px-4 py-2">
+                  <td className="px-4 py-2">
                     <select
                       aria-label={`Vai trò của ${user.fullName}`}
                       value={user.role}

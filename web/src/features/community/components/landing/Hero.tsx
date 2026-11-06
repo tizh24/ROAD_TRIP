@@ -1,39 +1,45 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import haiVan from "@/assets/landing/hai-van-pass.webp";
 import { landingRoutes } from "./content";
-import { HeroPeek } from "./Fragments";
 
-/** First screen: everything hangs on one alignment 27% in from the left; the right half is blank on purpose. */
+/** First screen: a glass card on the sky wash, copy on the left and a real road photograph on the right. */
 export default function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="flex min-h-[640px] flex-col overflow-hidden md:min-h-[720px] lg:min-h-svh">
-      <div className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col px-6 md:px-12">
-        <div className="pt-[28svh] md:ml-[27%] md:max-w-[380px] md:pt-[220px]">
-          <h1 id="hero-title" className="text-[28px] font-medium leading-tight tracking-tight">
-            Lên lịch cả chuyến đi
-            <br />
-            trên một tấm bản đồ.
+    <section aria-labelledby="hero-title" className="px-3 pt-24 pb-6 sm:px-5 md:pt-28">
+      <div className="glass mx-auto grid w-full max-w-[var(--content-max)] items-center gap-6 p-5 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
+        <div className="space-y-5 lg:col-span-7">
+          <span className="inline-flex rounded-lg border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-ink">
+            Lập kế hoạch &amp; đồng hành cùng đội xe
+          </span>
+          <h1 id="hero-title" className="text-display text-balance">
+            Lên lịch cả chuyến đi trên một tấm bản đồ.
           </h1>
-          <p className="mt-6 text-base leading-relaxed text-muted-foreground">
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
             Thêm điểm dừng, chia theo ngày và cùng bạn đồng hành chỉnh sửa. Dành cho xe máy, ô tô và camper khắp Việt Nam.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button asChild size="lg" className="min-h-11 rounded-sm px-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild size="lg">
               <Link href={landingRoutes.plan}>Bắt đầu lên kế hoạch</Link>
             </Button>
-            <Link
-              href={landingRoutes.explore}
-              className="focus-ring inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-            >
-              Khám phá lộ trình <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            <Button asChild size="lg" variant="secondary">
+              <Link href={landingRoutes.explore}>
+                Khám phá lộ trình <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         </div>
-        <div className="mt-auto md:ml-[27%]">
-          <div className="h-[156px] overflow-hidden pt-10 md:h-[104px] md:pt-0">
-            <HeroPeek />
-          </div>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/80 shadow-sm lg:col-span-5">
+          <Image
+            src={haiVan}
+            alt="Đèo Hải Vân uốn lượn ven biển"
+            fill
+            priority
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </section>

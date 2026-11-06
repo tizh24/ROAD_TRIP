@@ -108,36 +108,36 @@ export default function AdminPartnersPanel() {
       {loading ? (
         <div className="mt-6 grid gap-1" aria-busy="true" aria-label="Đang tải hồ sơ đối tác">
           {[1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-20 rounded-lg" />
+            <Skeleton key={item} className="h-20 rounded-2xl" />
           ))}
         </div>
       ) : error ? (
-        <div className="mt-6 rounded-xl bg-muted p-6">
+        <div className="glass mt-6 p-6">
           <p role="alert" className="text-sm text-destructive">{error}</p>
           <Button type="button" className="mt-4 min-h-11" onClick={loadApplications}>Thử lại</Button>
         </div>
       ) : filteredApps.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border px-6 py-14 text-center">
-          <h2 className="text-lg font-medium">Không có hồ sơ nào</h2>
+        <div className="mt-6 glass border-dashed px-6 py-14 text-center">
+          <h2 className="text-sm font-bold">Không có hồ sơ nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">Hiện không có đối tác nào phù hợp với bộ lọc này.</p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <div className="glass scroll-x mt-6 p-2">
           <table className="w-full min-w-[56rem] text-left text-sm">
             <thead>
               <tr className="text-muted-foreground">
-                <th scope="col" className="px-4 pb-2 font-normal">Doanh nghiệp</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Loại hình</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Liên hệ</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Mã số thuế</th>
-                <th scope="col" className="px-4 pb-2 font-normal">Trạng thái</th>
-                <th scope="col" className="px-4 pb-2 text-right font-normal">Thao tác</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Doanh nghiệp</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Loại hình</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Liên hệ</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Mã số thuế</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Trạng thái</th>
+                <th scope="col" className="px-4 pb-2 text-right text-xs font-semibold">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {filteredApps.map((app, index) => (
-                <tr key={app.id} className={index % 2 === 0 ? "bg-muted" : "bg-muted/50"}>
-                  <td className="rounded-l-lg px-4 py-3 align-top">
+              {filteredApps.map((app) => (
+                <tr key={app.id} className="border-t border-border/70 transition-colors hover:bg-primary-soft/40">
+                  <td className="px-4 py-3 align-top">
                     <div className="font-medium">{app.businessName}</div>
                     <div className="text-xs text-muted-foreground">Chủ tài khoản: {app.applicantName || "Khách hàng"}</div>
                     {app.description && <p className="mt-1 line-clamp-1 max-w-xs text-xs text-muted-foreground">{app.description}</p>}
@@ -151,7 +151,7 @@ export default function AdminPartnersPanel() {
                   <td className="px-4 py-3 align-top">
                     <span className={app.status === "APPROVED" ? "text-success" : app.status === "REJECTED" ? "text-destructive" : ""}>{statusLabel(app.status)}</span>
                   </td>
-                  <td className="rounded-r-lg px-4 py-2 text-right align-top">
+                  <td className="px-4 py-2 text-right align-top">
                     {app.status === "PENDING" ? (
                       <div className="flex items-center justify-end gap-2">
                         <Button type="button" size="sm" className="min-h-11" onClick={() => handleOpenReview(app, "APPROVE")}>
@@ -185,8 +185,8 @@ export default function AdminPartnersPanel() {
                 ["Doanh nghiệp", reviewingApp?.businessName],
                 ["Loại hình", reviewingApp?.businessType],
                 ["Email", reviewingApp?.contactEmail],
-              ].map(([label, value], index) => (
-                <div key={label} className={`flex justify-between gap-4 rounded-lg px-3 py-2 ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 rounded-xl border border-border/70 bg-muted/60 px-3 py-2">
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="text-right font-medium">{value}</dd>
                 </div>

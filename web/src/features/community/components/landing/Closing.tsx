@@ -15,11 +15,11 @@ export default function Closing() {
               name="q"
               placeholder="Sa Pa"
               autoComplete="off"
-              className="h-[1.5em] w-[7em] rounded-sm bg-muted px-[0.4em] font-normal placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="h-[1.5em] w-[7em] rounded-xl bg-muted px-[0.4em] font-normal placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
             />
             <button
               type="submit"
-              className="focus-ring h-[1.5em] rounded-sm bg-primary px-[0.5em] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="focus-ring h-[1.5em] rounded-xl bg-primary px-[0.5em] font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               Tìm
             </button>

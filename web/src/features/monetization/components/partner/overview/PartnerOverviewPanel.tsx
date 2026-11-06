@@ -156,20 +156,20 @@ export default function PartnerOverviewPanel() {
         onClose={() => setPendingDeleteId(null)}
       />
 
-      <dl className="flex flex-wrap gap-x-12 gap-y-4">
-        <div>
-          <dt className="text-sm text-muted-foreground">Tổng dịch vụ niêm yết</dt>
-          <dd className="mt-1 text-4xl font-medium tabular-nums tracking-tight">{listings.length}</dd>
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <div className="glass p-5">
+          <dt className="text-xs text-muted-foreground">Tổng dịch vụ niêm yết</dt>
+          <dd className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{listings.length}</dd>
         </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Đang hoạt động</dt>
-          <dd className="mt-1 text-4xl font-medium tabular-nums tracking-tight">{activeCount}</dd>
+        <div className="glass p-5">
+          <dt className="text-xs text-muted-foreground">Đang hoạt động</dt>
+          <dd className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{activeCount}</dd>
         </div>
       </dl>
 
-      <section className="mt-12" aria-labelledby="listings-title">
+      <section className="glass mt-5 p-5" aria-labelledby="listings-title">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <h2 id="listings-title" className="text-2xl font-medium tracking-tight">Danh sách dịch vụ niêm yết</h2>
+          <h2 id="listings-title" className="text-base font-bold tracking-tight">Danh sách dịch vụ niêm yết</h2>
           <Button type="button" className="min-h-11 self-start sm:self-auto" onClick={() => setIsModalOpen(true)}>
             <Plus aria-hidden="true" /> Thêm dịch vụ mới
           </Button>
@@ -178,25 +178,25 @@ export default function PartnerOverviewPanel() {
         {loadingListings ? (
           <div className="mt-6 grid gap-1" aria-busy="true" aria-label="Đang tải danh sách dịch vụ">
             {[1, 2, 3].map((item) => (
-              <Skeleton key={item} className="h-24 rounded-lg" />
+              <Skeleton key={item} className="h-24 rounded-2xl" />
             ))}
           </div>
         ) : errorListings ? (
-          <div className="mt-6 rounded-xl bg-muted p-6">
+          <div className="glass mt-6 p-6">
             <p role="alert" className="text-sm text-destructive">{errorListings}</p>
             <Button type="button" className="mt-4 min-h-11" onClick={loadListings}>Thử lại</Button>
           </div>
         ) : listings.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-border px-6 py-14 text-center">
-            <h3 className="text-lg font-medium">Bạn chưa có dịch vụ nào</h3>
+          <div className="mt-6 glass border-dashed px-6 py-14 text-center">
+            <h3 className="text-sm font-bold">Bạn chưa có dịch vụ nào</h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
               Bấm &ldquo;Thêm dịch vụ mới&rdquo; để niêm yết phòng nghỉ, nhà hàng hoặc tour du lịch đầu tiên.
             </p>
           </div>
         ) : (
           <ul className="mt-6 grid gap-1">
-            {listings.map((item, index) => (
-              <li key={item.id} className={`flex flex-col gap-4 rounded-lg p-4 sm:flex-row sm:items-center ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
+            {listings.map((item) => (
+              <li key={item.id} className={`flex flex-col gap-4 glass p-4 sm:flex-row sm:items-center`}>
                 {item.mediaUrls[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- partner media is uploaded to configurable storage hosts.
                   <img src={item.mediaUrls[0]} alt={item.title} className="h-24 w-full rounded-md object-cover sm:w-36" />
@@ -207,7 +207,7 @@ export default function PartnerOverviewPanel() {
                   <p className="text-sm text-muted-foreground">
                     {listingCategoryLabels[item.category] ?? item.category} · <span className={item.status === "ACTIVE" ? "text-success" : ""}>{item.status === "ACTIVE" ? "Đang mở" : "Tạm dừng"}</span>
                   </p>
-                  <h3 className="mt-0.5 line-clamp-1 text-lg font-medium">{item.title}</h3>
+                  <h3 className="mt-0.5 line-clamp-1 text-sm font-bold">{item.title}</h3>
                   <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
@@ -215,7 +215,7 @@ export default function PartnerOverviewPanel() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
-                  <span className="text-lg font-medium tabular-nums">{new Intl.NumberFormat("vi-VN").format(item.priceAmount)} {item.priceCurrency}</span>
+                  <span className="text-sm font-bold tabular-nums">{new Intl.NumberFormat("vi-VN").format(item.priceAmount)} {item.priceCurrency}</span>
                   <span className="flex items-center gap-1">
                     <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => handleToggleStatus(item)}>
                       {item.status === "ACTIVE" ? "Tạm dừng" : "Kích hoạt"}
@@ -231,17 +231,17 @@ export default function PartnerOverviewPanel() {
         )}
       </section>
 
-      <section className="mt-16" aria-labelledby="modules-title">
-        <h2 id="modules-title" className="text-2xl font-medium tracking-tight">Không gian nghiệp vụ</h2>
-        <ul className="mt-5 grid gap-1">
-          {areas.map(({ href, label, description }, index) => (
-            <li key={href} className={`rounded-lg ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
-              <Link href={href} className="focus-ring flex min-h-20 items-center justify-between gap-6 rounded-lg px-5 py-4 transition-colors hover:bg-border/60">
+      <section className="mt-5" aria-labelledby="modules-title">
+        <h2 id="modules-title" className="text-sm font-bold">Không gian nghiệp vụ</h2>
+        <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+          {areas.map(({ href, label, description }) => (
+            <li key={href} className="glass transition-all hover:border-teal/40 hover:shadow-float">
+              <Link href={href} className="focus-ring flex min-h-20 items-center justify-between gap-6 rounded-xl px-5 py-4 transition-colors hover:bg-primary-soft/60">
                 <span>
-                  <span className="block text-lg font-medium">{label}</span>
+                  <span className="block text-sm font-bold">{label}</span>
                   <span className="block text-sm text-muted-foreground">{description}</span>
                 </span>
-                <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
+                <ArrowUpRight className="size-5 shrink-0 text-teal" aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -257,12 +257,12 @@ export default function PartnerOverviewPanel() {
 
           <form onSubmit={handleCreateListing} className="mt-2 space-y-4">
             <div>
-              <label htmlFor="pl-title" className="block text-sm font-medium">Tiêu đề dịch vụ *</label>
-              <Input id="pl-title" type="text" required placeholder="Ví dụ: Phòng Deluxe view núi - Sapa Mountain View..." value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 h-11" />
+              <label htmlFor="pl-title" className="block text-xs font-semibold">Tiêu đề dịch vụ *</label>
+              <Input id="pl-title" type="text" required placeholder="Ví dụ: Phòng Deluxe view núi - Sapa Mountain View..." value={title} onChange={(e) => setTitle(e.target.value)} className="field mt-1.5" />
             </div>
             <div>
-              <label htmlFor="pl-category" className="block text-sm font-medium">Phân loại *</label>
-              <select id="pl-category" value={category} onChange={(e) => setCategory(e.target.value as PartnerListing["category"])} className="field mt-2 min-h-11 w-full bg-card">
+              <label htmlFor="pl-category" className="block text-xs font-semibold">Phân loại *</label>
+              <select id="pl-category" value={category} onChange={(e) => setCategory(e.target.value as PartnerListing["category"])} className="field mt-1.5">
                 <option value="STAY">Lưu trú (Khách sạn/Homestay)</option>
                 <option value="FOOD">Ẩm thực / Nhà hàng</option>
                 <option value="EXPERIENCE">Trải nghiệm / Tour phượt</option>
@@ -271,22 +271,22 @@ export default function PartnerOverviewPanel() {
               </select>
             </div>
             <div>
-              <label htmlFor="pl-desc" className="block text-sm font-medium">Mô tả chi tiết *</label>
+              <label htmlFor="pl-desc" className="block text-xs font-semibold">Mô tả chi tiết *</label>
               <Textarea id="pl-desc" required rows={3} placeholder="Tiện nghi, dịch vụ bao gồm, lưu ý check-in..." value={description} onChange={(e) => setDescription(e.target.value)} className="mt-2 min-h-24" />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="pl-location" className="block text-sm font-medium">Địa điểm *</label>
-                <Input id="pl-location" type="text" required placeholder="Ví dụ: Sa Pa, Lào Cai" value={locationName} onChange={(e) => setLocationName(e.target.value)} className="mt-2 h-11" />
+                <label htmlFor="pl-location" className="block text-xs font-semibold">Địa điểm *</label>
+                <Input id="pl-location" type="text" required placeholder="Ví dụ: Sa Pa, Lào Cai" value={locationName} onChange={(e) => setLocationName(e.target.value)} className="field mt-1.5" />
               </div>
               <div>
-                <label htmlFor="pl-price" className="block text-sm font-medium">Giá niêm yết (VND) *</label>
-                <Input id="pl-price" type="number" required min={0} placeholder="650000" value={priceAmount} onChange={(e) => setPriceAmount(e.target.value)} className="mt-2 h-11" />
+                <label htmlFor="pl-price" className="block text-xs font-semibold">Giá niêm yết (VND) *</label>
+                <Input id="pl-price" type="number" required min={0} placeholder="650000" value={priceAmount} onChange={(e) => setPriceAmount(e.target.value)} className="field mt-1.5" />
               </div>
             </div>
             <div>
-              <label htmlFor="pl-media" className="block text-sm font-medium">URL ảnh đại diện</label>
-              <Input id="pl-media" type="url" placeholder="https://images.unsplash.com/..." value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="mt-2 h-11" />
+              <label htmlFor="pl-media" className="block text-xs font-semibold">URL ảnh đại diện</label>
+              <Input id="pl-media" type="url" placeholder="https://images.unsplash.com/..." value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="field mt-1.5" />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" className="min-h-11" onClick={() => setIsModalOpen(false)}>

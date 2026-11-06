@@ -65,13 +65,13 @@ export default function PublicAgenda({ trip }: { trip: AgendaTrip | null }) {
             <div id="agenda-panel" role="tabpanel" aria-labelledby={`agenda-tab-${day.id}`}>
               <p className="mb-3 text-sm text-muted-foreground">{trip.title}</p>
               {day.stops.length === 0 ? (
-                <p className="rounded-lg bg-muted p-5 text-sm text-muted-foreground">Ngày này chưa có điểm dừng.</p>
+                <p className="rounded-xl bg-muted p-5 text-sm text-muted-foreground">Ngày này chưa có điểm dừng.</p>
               ) : (
                 <ol className="grid gap-1">
                   {[...day.stops]
                     .sort((a, b) => a.stopIndex - b.stopIndex)
                     .map((stop, index) => (
-                      <li key={stop.id} className={`flex min-h-[76px] items-center gap-5 rounded-lg px-5 py-3 ${index % 2 === 0 ? "bg-muted" : "bg-muted/50"}`}>
+                      <li key={stop.id} className={`flex min-h-[76px] items-center gap-5 rounded-xl border border-border/70 bg-muted/60 px-5 py-3`}>
                         <span className="w-8 text-xl tabular-nums">{index + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-lg font-medium">{stop.name}</span>
@@ -87,7 +87,7 @@ export default function PublicAgenda({ trip }: { trip: AgendaTrip | null }) {
             </div>
           </div>
         ) : (
-          <div className="mt-12 flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center">
+          <div className="mt-12 flex min-h-64 flex-col items-center justify-center glass border-dashed px-6 py-10 text-center">
             <h3 className="text-xl font-medium">Chưa có lộ trình công khai</h3>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
               Khi có chuyến đi được xuất bản, bạn sẽ thấy các ngày và điểm dừng của nó tại đây và có thể nhân bản về tài khoản của mình.
