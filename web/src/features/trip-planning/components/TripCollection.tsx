@@ -57,7 +57,7 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
   return (
     <section aria-labelledby="trip-list-title" className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 id="trip-list-title" className="text-title">{title}</h2>
+        <h2 id="trip-list-title" className="text-sm font-bold">{title}</h2>
         <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <label className="relative min-w-0 sm:w-56">
             <span className="sr-only">Tìm hành trình</span>
@@ -66,14 +66,14 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm hành trình"
-              className="rounded-full bg-secondary pl-10 pr-9 shadow-none"
+              className="rounded-xl bg-muted pl-10 pr-9 shadow-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Xóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+                className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -82,7 +82,7 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
           <Button
             type="button"
             variant="ghost"
-            className="justify-start rounded-full bg-secondary sm:justify-center"
+            className="justify-start bg-muted sm:justify-center"
             onClick={() => setSort((value) => (value === "NEAREST" ? "NEWEST" : "NEAREST"))}
             aria-label={`Sắp xếp: ${sortLabels[sort]}. Nhấn để đổi`}
           >
@@ -93,7 +93,7 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
       </div>
 
       <div role="group" aria-label="Lọc hành trình" className="scroll-x -mx-1 px-1 pb-1">
-        <div className="inline-flex gap-1 rounded-full bg-secondary p-1">
+        <div className="inline-flex gap-1 rounded-xl border bg-muted p-1">
           {statusFilters.map((item) => {
             const active = status === item.id;
             return (
@@ -102,8 +102,8 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatus(item.id)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                  active ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  active ? "bg-card font-bold text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -117,7 +117,7 @@ export default function TripCollection({ trips, title = "Hành trình của bạ
       {/* Keeps the page from shrinking when a filter returns few cards, so the controls above never jump. */}
       <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-4">
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
           <Search className="size-6 text-muted-foreground" aria-hidden="true" />
           <h3 className="font-semibold">Không tìm thấy hành trình phù hợp</h3>
           <p className="max-w-sm text-sm text-muted-foreground">Thử đổi từ khóa hoặc bỏ bộ lọc để xem tất cả hành trình.</p>
@@ -155,14 +155,14 @@ function TripCard({ trip, today }: { trip: TripListItem; today: string }) {
   return (
     <Link
       href={`/planner/${trip.id}`}
-      className="group surface flex h-full min-w-0 flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-float focus-visible:shadow-float"
+      className="group glass flex h-full min-w-0 flex-col overflow-hidden transition-all hover:border-primary/40 hover:shadow-float focus-visible:shadow-float"
     >
       <div className="relative aspect-[4/3]" style={{ backgroundImage: coverFor(trip.id) }}>
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-[0.6875rem] font-bold text-slate-900">
           <span
             aria-hidden="true"
-            className={`size-1.5 rounded-full ${trip.status === "ONGOING" ? "bg-brand" : "bg-white/70"}`}
+            className={`size-1.5 rounded-full ${trip.status === "ONGOING" ? "bg-emerald-500" : "bg-sky-500"}`}
           />
           {trip.status === "PLANNING" || trip.status === "ONGOING" ? tripCountdown(trip, today) : statusLabels[trip.status]}
         </span>
@@ -196,9 +196,9 @@ function NewTripCard() {
   return (
     <Link
       href="/planner/new"
-      className="flex h-full flex-col items-center justify-center gap-2 rounded-3xl border border-dashed p-6 text-center text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+      className="flex h-full min-h-56 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-card/60 p-6 text-center text-muted-foreground transition-all hover:bg-card hover:text-foreground"
     >
-      <span className="grid size-12 place-items-center rounded-full bg-foreground text-background">
+      <span className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary">
         <Plus className="size-5" aria-hidden="true" />
       </span>
       <span className="font-semibold text-foreground">Hành trình mới</span>
@@ -209,8 +209,8 @@ function NewTripCard() {
 
 export function EmptyTrips() {
   return (
-    <section className="surface flex flex-col items-center gap-3 rounded-3xl px-6 py-[clamp(2.5rem,7vw,4.5rem)] text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand-ink">
+    <section className="glass flex flex-col items-center gap-3 px-6 py-[clamp(2.5rem,7vw,4.5rem)] text-center">
+      <span className="grid size-14 place-items-center rounded-2xl border border-primary/20 bg-primary-soft text-primary">
         <Plane className="size-7" aria-hidden="true" />
       </span>
       <h2 className="text-title">Chưa có hành trình nào</h2>

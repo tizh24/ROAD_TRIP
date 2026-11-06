@@ -13,11 +13,11 @@ export default function TripListView() {
   const { state, reload } = useTripList();
 
   return (
-    <div className="page-container page-stack py-[var(--space-section)]">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+      <header className="glass flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-title">Chuyến đi của bạn</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Tìm, lọc và mở lại mọi hành trình bạn tham gia.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Tìm, lọc và mở lại mọi hành trình bạn tham gia.</p>
         </div>
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href="/planner/new">

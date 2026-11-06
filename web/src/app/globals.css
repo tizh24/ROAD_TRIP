@@ -7,8 +7,8 @@
 /*
  * Tripz design tokens.
  *
- * Palette is original to Tripz: a warm paper background, calm ink-coloured primary actions and a
- * muted apricot accent used sparingly. Both themes are defined here;
+ * Palette: the "Airy Breeze" sky-blue system from the UI/UX workbench - slate-blue paper, white cards,
+ * sky-600 primary actions, emerald for live road/partner. Both themes are defined here;
  * the `dark` class on <html> switches them (set by the inline script in layout).
  *
  * RESPONSIVE RULES (apply to every component):
@@ -25,140 +25,141 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces: warm off-white paper, white cards, hairline borders. */
-  --background: oklch(0.972 0.004 85);
-  --foreground: oklch(0.2 0.006 60);
-  --card: oklch(0.995 0.002 85);
-  --card-foreground: oklch(0.2 0.006 60);
-  --popover: oklch(0.995 0.002 85);
-  --popover-foreground: oklch(0.2 0.006 60);
-  --surface-2: oklch(0.955 0.005 85);
-  --surface-3: oklch(0.935 0.006 85);
+  /* Surfaces: airy slate-blue paper, white cards, soft slate hairlines (workbench "Airy Breeze"). */
+  --background: oklch(0.984 0.003 248);
+  --foreground: oklch(0.208 0.04 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.04 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.04 265);
+  --surface-2: oklch(0.984 0.003 248);
+  --surface-3: oklch(0.968 0.007 248);
 
-  /* Primary actions are calm "ink"; colour is kept for small accents. */
-  --primary: oklch(0.22 0.006 60);
-  --primary-foreground: oklch(0.985 0.003 85);
-  --primary-soft: oklch(0.94 0.012 80);
-  --primary-soft-foreground: oklch(0.3 0.01 60);
-  --primary-ink: oklch(0.22 0.006 60);
+  /* Primary actions are sky-600. */
+  --primary: oklch(0.588 0.158 242);
+  --primary-foreground: oklch(1 0 0);
+  --primary-soft: oklch(0.977 0.013 237);
+  --primary-soft-foreground: oklch(0.5 0.134 243);
+  --primary-ink: oklch(0.5 0.134 243);
 
-  /* Brand accent: a muted apricot, used for highlights, progress and active markers. */
-  --brand: oklch(0.66 0.115 48);
-  --brand-foreground: oklch(0.985 0.006 70);
-  --brand-ink: oklch(0.47 0.11 44);
-  --brand-soft: oklch(0.948 0.03 62);
+  /* Brand accent mirrors the primary so legacy `brand-*` utilities stay on palette. */
+  --brand: oklch(0.588 0.158 242);
+  --brand-foreground: oklch(1 0 0);
+  --brand-ink: oklch(0.5 0.134 243);
+  --brand-soft: oklch(0.977 0.013 237);
 
-  /* Secondary accent: soft teal. */
-  --teal: oklch(0.55 0.07 195);
-  --teal-foreground: oklch(0.99 0.004 195);
-  --teal-soft: oklch(0.945 0.02 195);
+  /* Secondary accent: emerald (live road mode, partner shell, success). */
+  --teal: oklch(0.596 0.145 163);
+  --teal-foreground: oklch(1 0 0);
+  --teal-soft: oklch(0.979 0.021 166);
 
-  --secondary: oklch(0.948 0.005 85);
-  --secondary-foreground: oklch(0.28 0.008 60);
-  --muted: oklch(0.948 0.005 85);
-  --muted-foreground: oklch(0.52 0.01 60);
-  --accent: oklch(0.945 0.008 80);
-  --accent-foreground: oklch(0.22 0.006 60);
+  --secondary: oklch(0.968 0.007 248);
+  --secondary-foreground: oklch(0.372 0.044 257);
+  --muted: oklch(0.968 0.007 248);
+  --muted-foreground: oklch(0.554 0.041 257);
+  --accent: oklch(0.977 0.013 237);
+  --accent-foreground: oklch(0.5 0.134 243);
 
   /* Status */
-  --destructive: oklch(0.57 0.18 27);
-  --success: oklch(0.52 0.1 155);
-  --success-soft: oklch(0.95 0.025 155);
-  --warning: oklch(0.7 0.11 80);
-  --warning-soft: oklch(0.96 0.03 90);
-  --info: oklch(0.56 0.09 245);
-  --info-soft: oklch(0.95 0.02 245);
+  --destructive: oklch(0.586 0.253 18);
+  --success: oklch(0.596 0.145 163);
+  --success-soft: oklch(0.979 0.021 166);
+  --warning: oklch(0.666 0.179 58);
+  --warning-soft: oklch(0.987 0.022 96);
+  --info: oklch(0.588 0.158 242);
+  --info-soft: oklch(0.977 0.013 237);
 
-  --border: oklch(0.915 0.005 85);
-  --input: oklch(0.9 0.006 85);
-  --ring: oklch(0.7 0.07 62);
+  --border: oklch(0.929 0.013 256);
+  --input: oklch(0.929 0.013 256);
+  --ring: oklch(0.746 0.16 233);
 
-  --sidebar: oklch(0.995 0.002 85);
-  --sidebar-foreground: oklch(0.2 0.006 60);
-  --sidebar-primary: oklch(0.22 0.006 60);
-  --sidebar-primary-foreground: oklch(0.985 0.003 85);
-  --sidebar-accent: oklch(0.945 0.008 80);
-  --sidebar-accent-foreground: oklch(0.22 0.006 60);
-  --sidebar-border: oklch(0.915 0.005 85);
-  --sidebar-ring: oklch(0.7 0.07 62);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.208 0.04 265);
+  --sidebar-primary: oklch(0.588 0.158 242);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.977 0.013 237);
+  --sidebar-accent-foreground: oklch(0.5 0.134 243);
+  --sidebar-border: oklch(0.929 0.013 256);
+  --sidebar-ring: oklch(0.746 0.16 233);
 
-  --chart-1: oklch(0.76 0.085 62);
-  --chart-2: oklch(0.55 0.07 195);
-  --chart-3: oklch(0.6 0.09 245);
-  --chart-4: oklch(0.72 0.11 80);
-  --chart-5: oklch(0.55 0.1 155);
+  --chart-1: oklch(0.685 0.169 237);
+  --chart-2: oklch(0.696 0.17 162);
+  --chart-3: oklch(0.769 0.188 70);
+  --chart-4: oklch(0.714 0.143 215);
+  --chart-5: oklch(0.645 0.246 16);
 
   /* Shape and depth */
   --radius: 1rem;
-  --shadow-card: 0 1px 2px oklch(0.2 0.01 60 / 0.04), 0 8px 24px oklch(0.2 0.01 60 / 0.05);
-  --shadow-float: 0 14px 40px oklch(0.2 0.01 60 / 0.16);
-  --overlay: oklch(0.15 0.01 60 / 0.45);
+  --shadow-card: 0 8px 30px oklch(0.208 0.04 265 / 0.05);
+  --shadow-float: 0 14px 40px oklch(0.208 0.04 265 / 0.18);
+  --overlay: oklch(0.208 0.04 265 / 0.5);
 
   /* Fluid layout scale (all responsive sizing derives from these) */
   --nav-h: clamp(3.5rem, 3.1rem + 1vw, 4rem);
   --space-page: clamp(1rem, 0.4rem + 2.4vw, 2.75rem);
   --space-section: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
   --content-max: 96rem;
+  --sidebar-w: 16rem;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.145 0.004 60);
-  --foreground: oklch(0.96 0.004 85);
-  --card: oklch(0.19 0.004 60);
-  --card-foreground: oklch(0.96 0.004 85);
-  --popover: oklch(0.21 0.005 60);
-  --popover-foreground: oklch(0.96 0.004 85);
-  --surface-2: oklch(0.225 0.005 60);
-  --surface-3: oklch(0.26 0.006 60);
+  --background: oklch(0.17 0.03 265);
+  --foreground: oklch(0.968 0.007 248);
+  --card: oklch(0.21 0.034 265);
+  --card-foreground: oklch(0.968 0.007 248);
+  --popover: oklch(0.23 0.036 265);
+  --popover-foreground: oklch(0.968 0.007 248);
+  --surface-2: oklch(0.24 0.034 265);
+  --surface-3: oklch(0.28 0.036 265);
 
-  --primary: oklch(0.96 0.004 85);
-  --primary-foreground: oklch(0.18 0.005 60);
-  --primary-soft: oklch(0.26 0.006 60);
-  --primary-soft-foreground: oklch(0.9 0.006 80);
-  --primary-ink: oklch(0.96 0.004 85);
+  --primary: oklch(0.685 0.169 237);
+  --primary-foreground: oklch(0.17 0.03 265);
+  --primary-soft: oklch(0.29 0.05 245);
+  --primary-soft-foreground: oklch(0.88 0.06 237);
+  --primary-ink: oklch(0.8 0.1 237);
 
-  --brand: oklch(0.72 0.11 52);
-  --brand-foreground: oklch(0.2 0.04 50);
-  --brand-ink: oklch(0.8 0.1 60);
-  --brand-soft: oklch(0.29 0.035 55);
+  --brand: oklch(0.685 0.169 237);
+  --brand-foreground: oklch(0.17 0.03 265);
+  --brand-ink: oklch(0.8 0.1 237);
+  --brand-soft: oklch(0.29 0.05 245);
 
-  --teal: oklch(0.74 0.08 190);
-  --teal-foreground: oklch(0.18 0.03 195);
-  --teal-soft: oklch(0.27 0.025 195);
+  --teal: oklch(0.696 0.17 162);
+  --teal-foreground: oklch(0.17 0.03 265);
+  --teal-soft: oklch(0.27 0.045 165);
 
-  --secondary: oklch(0.235 0.005 60);
-  --secondary-foreground: oklch(0.94 0.004 85);
-  --muted: oklch(0.235 0.005 60);
-  --muted-foreground: oklch(0.7 0.008 70);
-  --accent: oklch(0.265 0.006 60);
-  --accent-foreground: oklch(0.96 0.004 85);
+  --secondary: oklch(0.26 0.034 265);
+  --secondary-foreground: oklch(0.94 0.01 250);
+  --muted: oklch(0.26 0.034 265);
+  --muted-foreground: oklch(0.72 0.03 255);
+  --accent: oklch(0.29 0.05 245);
+  --accent-foreground: oklch(0.88 0.06 237);
 
-  --destructive: oklch(0.68 0.17 25);
-  --success: oklch(0.72 0.11 152);
-  --success-soft: oklch(0.27 0.03 152);
-  --warning: oklch(0.8 0.11 85);
-  --warning-soft: oklch(0.3 0.035 85);
-  --info: oklch(0.74 0.09 245);
-  --info-soft: oklch(0.27 0.025 245);
+  --destructive: oklch(0.68 0.2 18);
+  --success: oklch(0.72 0.15 162);
+  --success-soft: oklch(0.27 0.045 165);
+  --warning: oklch(0.8 0.15 75);
+  --warning-soft: oklch(0.3 0.05 80);
+  --info: oklch(0.74 0.12 237);
+  --info-soft: oklch(0.29 0.05 245);
 
-  --border: oklch(0.275 0.005 60);
-  --input: oklch(0.32 0.006 60);
-  --ring: oklch(0.72 0.08 64);
+  --border: oklch(0.3 0.034 265);
+  --input: oklch(0.33 0.036 265);
+  --ring: oklch(0.7 0.14 235);
 
-  --sidebar: oklch(0.19 0.004 60);
-  --sidebar-foreground: oklch(0.96 0.004 85);
-  --sidebar-primary: oklch(0.96 0.004 85);
-  --sidebar-primary-foreground: oklch(0.18 0.005 60);
-  --sidebar-accent: oklch(0.265 0.006 60);
-  --sidebar-accent-foreground: oklch(0.96 0.004 85);
-  --sidebar-border: oklch(0.275 0.005 60);
-  --sidebar-ring: oklch(0.72 0.08 64);
+  --sidebar: oklch(0.21 0.034 265);
+  --sidebar-foreground: oklch(0.968 0.007 248);
+  --sidebar-primary: oklch(0.685 0.169 237);
+  --sidebar-primary-foreground: oklch(0.17 0.03 265);
+  --sidebar-accent: oklch(0.29 0.05 245);
+  --sidebar-accent-foreground: oklch(0.88 0.06 237);
+  --sidebar-border: oklch(0.3 0.034 265);
+  --sidebar-ring: oklch(0.7 0.14 235);
 
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.35), 0 8px 24px oklch(0 0 0 / 0.3);
+  --shadow-card: 0 8px 30px oklch(0 0 0 / 0.35);
   --shadow-float: 0 14px 40px oklch(0 0 0 / 0.6);
-  --overlay: oklch(0.06 0.004 60 / 0.65);
+  --overlay: oklch(0.08 0.02 265 / 0.65);
 }
 
 @theme inline {
@@ -377,4 +378,34 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+/* ---- Airy Breeze surfaces (from the UI/UX workbench) ----------------------------- */
+
+/* Frosted white card used for every panel: rounded-2xl, slate hairline, soft blue-grey shadow. */
+@utility glass {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+/* Sky wash behind the signed-in app, with two soft ambient blobs. */
+@utility app-ambient {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70rem 28rem at 50% -6rem, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%),
+    var(--background);
+}
+@utility app-ambient-blobs {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(24rem 24rem at -4rem -4rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
+    radial-gradient(20rem 20rem at calc(100% - 3rem) 4rem, color-mix(in oklab, oklch(0.9 0.06 205) 40%, transparent), transparent 70%);
 }
