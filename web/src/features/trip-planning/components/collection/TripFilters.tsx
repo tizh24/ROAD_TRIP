@@ -75,7 +75,7 @@ export default function TripFilters({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onStatus(item.id)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`inline-flex min-h-11 sm:min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
                   active ? "bg-card font-bold text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"
                 }`}
               >

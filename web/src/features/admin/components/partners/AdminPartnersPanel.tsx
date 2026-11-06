@@ -101,7 +101,7 @@ export default function AdminPartnersPanel() {
               type="button"
               aria-pressed={filterStatus === tab.key}
               onClick={() => setFilterStatus(tab.key)}
-              className={`focus-ring min-h-9 shrink-0 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`focus-ring min-h-11 sm:min-h-9 shrink-0 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                 filterStatus === tab.key ? "bg-card text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
