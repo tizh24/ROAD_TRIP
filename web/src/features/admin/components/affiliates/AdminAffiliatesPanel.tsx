@@ -1,10 +1,17 @@
 "use client";
-import { WorkspacePage, EmptyWorkspace } from "@/components/shell/WorkspacePage";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import ModulePlaceholder from "@/components/shell/ModulePlaceholder";
 
 export default function AdminAffiliatesPanel() {
   return (
-    <WorkspacePage title="Affiliates" description="Commission chỉ hiển thị khi affiliate integration được kích hoạt.">
-      <EmptyWorkspace title="Chưa có lượt chuyển đổi nào" text="Tiền hoa hồng từ việc người dùng đặt vé/phòng qua app sẽ được ghi nhận tại đây." />
+    <WorkspacePage eyebrow="Admin Console" title="Liên kết tiếp thị" description="Commission chỉ hiển thị khi affiliate integration được kích hoạt.">
+      <ModulePlaceholder
+        shellName="Quản trị"
+        service="monetization-service"
+        title="Chưa có lượt chuyển đổi nào"
+        summary="Tiền hoa hồng từ việc người dùng đặt vé/phòng qua ứng dụng sẽ được ghi nhận tại đây khi chương trình liên kết hoạt động."
+        plannedItems={["Danh mục chiến dịch affiliate trên trang lộ trình", "Cấu hình mã theo dõi đối tác", "Trạng thái đồng bộ webhook"]}
+      />
     </WorkspacePage>
   );
 }

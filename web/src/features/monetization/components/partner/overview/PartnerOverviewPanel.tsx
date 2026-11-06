@@ -144,6 +144,7 @@ export default function PartnerOverviewPanel() {
 
   return (
     <WorkspacePage
+      eyebrow="Partner Portal"
       title="Quản lý dịch vụ đối tác"
       description="Đăng ký và theo dõi danh sách phòng nghỉ, nhà hàng, tour và dịch vụ xe của bạn để kết nối với khách du lịch Tripz."
     >

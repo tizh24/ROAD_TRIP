@@ -21,6 +21,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Small status tag in the sidebar: "Live" when backed by an API, "Sắp có" for modules not connected yet. */
+  badge?: "Live" | "Sắp có";
   /** Match only the exact path (used for section roots such as /admin). */
   exact?: boolean;
 }
@@ -82,16 +84,16 @@ export const partnerShell: ShellConfig = {
     {
       label: "Kinh doanh",
       items: [
-        { label: "Tổng quan", href: "/partner", icon: Store, exact: true },
-        { label: "Chiến dịch", href: "/partner/campaigns", icon: Megaphone },
-        { label: "Đánh giá", href: "/partner/reviews", icon: Star },
-        { label: "Phân tích", href: "/partner/analytics", icon: BarChart3 },
+        { label: "Dịch vụ niêm yết", href: "/partner", icon: Store, exact: true, badge: "Live" },
+        { label: "Chiến dịch", href: "/partner/campaigns", icon: Megaphone, badge: "Sắp có" },
+        { label: "Đánh giá", href: "/partner/reviews", icon: Star, badge: "Sắp có" },
+        { label: "Phân tích", href: "/partner/analytics", icon: BarChart3, badge: "Sắp có" },
       ],
     },
     {
       label: "Tài khoản",
       account: true,
-      items: [{ label: "Thanh toán", href: "/partner/billing", icon: CreditCard }],
+      items: [{ label: "Thanh toán", href: "/partner/billing", icon: CreditCard, badge: "Sắp có" }],
     },
   ],
 };
@@ -104,20 +106,20 @@ export const adminShell: ShellConfig = {
       label: "Vận hành",
       items: [
         { label: "Tổng quan", href: "/admin", icon: LayoutDashboard, exact: true },
-        { label: "Kiểm duyệt", href: "/admin/moderation", icon: ShieldAlert },
-        { label: "Đối tác", href: "/admin/partners", icon: Users },
+        { label: "Kiểm duyệt", href: "/admin/moderation", icon: ShieldAlert, badge: "Sắp có" },
+        { label: "Đối tác", href: "/admin/partners", icon: Users, badge: "Live" },
       ],
     },
     {
       label: "Doanh thu",
       items: [
-        { label: "Liên kết tiếp thị", href: "/admin/affiliates", icon: Link2 },
-        { label: "Tài chính", href: "/admin/finance", icon: CreditCard },
+        { label: "Liên kết tiếp thị", href: "/admin/affiliates", icon: Link2, badge: "Sắp có" },
+        { label: "Tài chính", href: "/admin/finance", icon: CreditCard, badge: "Sắp có" },
       ],
     },
     {
       label: "Hệ thống",
-      items: [{ label: "Cấu hình", href: "/admin/settings", icon: Settings }],
+      items: [{ label: "Cấu hình", href: "/admin/settings", icon: Settings, badge: "Live" }],
     },
   ],
 };

@@ -12,7 +12,7 @@ const areas = [
 
 export default function OverviewPanel() {
   return (
-    <WorkspacePage title="Bảng điều hành" description="Đi tới đúng không gian tác nghiệp. Chỉ dữ liệu được kết nối và được cấp quyền mới hiển thị tại từng khu vực.">
+    <WorkspacePage eyebrow="Admin Console" title="Bảng điều hành" description="Đi tới đúng không gian tác nghiệp. Chỉ dữ liệu được kết nối và được cấp quyền mới hiển thị tại từng khu vực.">
       <ul className="grid gap-4 sm:grid-cols-2">
         {areas.map(({ href, name, text }) => (
           <li key={href} className="glass transition-all hover:border-primary/40 hover:shadow-float">

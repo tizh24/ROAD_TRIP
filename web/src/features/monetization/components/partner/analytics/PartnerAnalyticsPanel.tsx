@@ -1,10 +1,17 @@
 "use client";
-import { WorkspacePage, EmptyWorkspace } from "@/components/shell/WorkspacePage";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import ModulePlaceholder from "@/components/shell/ModulePlaceholder";
 
 export default function PartnerAnalyticsPanel() {
   return (
-    <WorkspacePage title="Phân tích" description="Chỉ số hiệu quả sẽ xuất hiện khi có nguồn dữ liệu được kết nối.">
-      <EmptyWorkspace title="Đang thu thập dữ liệu" text="Biểu đồ sẽ hiển thị khi chiến dịch của bạn bắt đầu có lượt tương tác đầu tiên." />
+    <WorkspacePage eyebrow="Partner Portal" title="Phân tích" description="Chỉ số hiệu quả sẽ xuất hiện khi có nguồn dữ liệu được kết nối.">
+      <ModulePlaceholder
+        shellName="Cổng đối tác"
+        service="core-trip & geo analytics"
+        title="Đang chờ nguồn dữ liệu"
+        summary="Không vẽ biểu đồ số liệu ảo khi chưa có endpoint tổng hợp. Màn hình chỉ hiển thị cấu trúc dữ liệu dự kiến."
+        plannedItems={["Lượt phượt thủ ghim địa điểm vào lịch trình", "Tỷ lệ từ lập kế hoạch sang check-in thực tế", "Xu hướng mùa cao điểm theo vùng"]}
+      />
     </WorkspacePage>
   );
 }

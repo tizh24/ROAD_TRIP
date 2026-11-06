@@ -25,7 +25,16 @@ function NavGroupList({ group, selectedHref, variant, onNavigate }: { group: Nav
             }`}
           >
             <item.icon className={`size-4 shrink-0 ${active ? skin.iconActive : "opacity-70"}`} aria-hidden="true" />
-            <span className="truncate">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            {item.badge && (
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[0.5625rem] ${
+                  active ? "bg-white/20" : item.badge === "Live" ? "bg-primary/15 font-bold text-primary-ink" : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {item.badge}
+              </span>
+            )}
           </Link>
         );
       })}

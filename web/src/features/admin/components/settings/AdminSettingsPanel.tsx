@@ -62,6 +62,7 @@ export default function AdminSettingsPanel() {
 
   return (
     <WorkspacePage
+      eyebrow="Admin Console"
       title="Quản trị tài khoản & phân quyền"
       description="Quản lý vai trò người dùng (USER, PARTNER, MODERATOR, ADMIN) và lưu vết kiểm toán hệ thống."
     >
@@ -84,7 +85,7 @@ export default function AdminSettingsPanel() {
       </div>
 
       {successMessage && (
-        <p role="status" className="mt-4 flex items-center gap-2 text-sm text-success">
+        <p role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-success/30 bg-success-soft p-3 text-sm text-success">
           <CheckCircle2 className="size-4" aria-hidden="true" />
           {successMessage}
         </p>
@@ -126,7 +127,11 @@ export default function AdminSettingsPanel() {
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{user.email}</td>
                   <td className="px-4 py-3">
-                    <span className={user.status === "ACTIVE" ? "text-success" : "text-destructive"}>
+                    <span
+                      className={`inline-flex rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold ${
+                        user.status === "ACTIVE" ? "border-success/30 bg-success-soft text-success" : "border-destructive/30 bg-destructive/10 text-destructive"
+                      }`}
+                    >
                       {user.status === "ACTIVE" ? "Hoạt động" : "Bị khóa"}
                     </span>
                   </td>
@@ -137,7 +142,7 @@ export default function AdminSettingsPanel() {
                       value={user.role}
                       disabled={updatingId === user.id}
                       onChange={(e) => handleRoleChange(user.id, e.target.value as AdminUser["role"])}
-                      className="field min-h-11 bg-card"
+                      className="field w-auto min-w-40"
                     >
                       <option value="USER">USER (Người dùng thường)</option>
                       <option value="PARTNER">PARTNER (Đối tác kinh doanh)</option>

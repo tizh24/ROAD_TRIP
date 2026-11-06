@@ -88,16 +88,25 @@ export default function AdminPartnersPanel() {
 
   return (
     <WorkspacePage
+      eyebrow="Admin Console"
       title="Kiểm duyệt đối tác kinh doanh"
       description="Xác thực hồ sơ đăng ký của cơ sở lưu trú, nhà hàng, tour và cấp quyền nền tảng PARTNER."
       status={`Chờ duyệt: ${pendingCount}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Lọc theo trạng thái" className="scroll-x inline-flex max-w-full gap-1 rounded-xl border bg-muted p-1">
           {tabs.map((tab) => (
-            <Button key={tab.key} type="button" size="sm" variant={filterStatus === tab.key ? "default" : "outline"} aria-pressed={filterStatus === tab.key} className="min-h-11" onClick={() => setFilterStatus(tab.key)}>
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={filterStatus === tab.key}
+              onClick={() => setFilterStatus(tab.key)}
+              className={`focus-ring min-h-9 shrink-0 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+                filterStatus === tab.key ? "bg-card text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
               {tab.label}
-            </Button>
+            </button>
           ))}
         </div>
         <Button type="button" variant="outline" className="min-h-11" onClick={loadApplications}>
@@ -149,7 +158,17 @@ export default function AdminPartnersPanel() {
                   </td>
                   <td className="px-4 py-3 align-top font-mono text-muted-foreground">{app.taxId || "Chưa cung cấp"}</td>
                   <td className="px-4 py-3 align-top">
-                    <span className={app.status === "APPROVED" ? "text-success" : app.status === "REJECTED" ? "text-destructive" : ""}>{statusLabel(app.status)}</span>
+                    <span
+                      className={`inline-flex rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold ${
+                        app.status === "APPROVED"
+                          ? "border-success/30 bg-success-soft text-success"
+                          : app.status === "REJECTED"
+                            ? "border-destructive/30 bg-destructive/10 text-destructive"
+                            : "border-warning/30 bg-warning-soft text-warning"
+                      }`}
+                    >
+                      {statusLabel(app.status)}
+                    </span>
                   </td>
                   <td className="px-4 py-2 text-right align-top">
                     {app.status === "PENDING" ? (
@@ -199,8 +218,8 @@ export default function AdminPartnersPanel() {
               </p>
             ) : (
               <div>
-                <label htmlFor="review-notes" className="block text-sm font-medium">Lý do từ chối (sẽ gửi tới người nộp hồ sơ) *</label>
-                <Textarea id="review-notes" required rows={3} placeholder="Nêu rõ lý do từ chối hoặc yêu cầu bổ sung thông tin..." value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} className="mt-2 min-h-24" />
+                <label htmlFor="review-notes" className="block text-xs font-semibold">Lý do từ chối (sẽ gửi tới người nộp hồ sơ) *</label>
+                <Textarea id="review-notes" required rows={3} placeholder="Nêu rõ lý do từ chối hoặc yêu cầu bổ sung thông tin..." value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} className="field mt-2 min-h-24" />
               </div>
             )}
 

@@ -1,22 +1,27 @@
 "use client";
 import Link from "next/link";
-import { WorkspacePage, EmptyWorkspace } from "@/components/shell/WorkspacePage";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import ModulePlaceholder from "@/components/shell/ModulePlaceholder";
 
 export default function ModerationPanel() {
   return (
     <WorkspacePage
+      eyebrow="Admin Console"
       title="Hàng đợi kiểm duyệt"
       description="Mọi quyết định cần có nội dung, bằng chứng và audit trail. Hành động chỉ khả dụng khi moderation API được kết nối."
       status="Chưa có dữ liệu live"
     >
-      <EmptyWorkspace title="Hàng đợi đang trống" text="Khi có report hoặc nội dung chờ xét duyệt, chúng sẽ xuất hiện tại đây với mức độ ưu tiên, ngữ cảnh và các thao tác đã được kiểm soát.">
-        <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Không approve, reject hoặc remove nội dung nếu không có data source và xác nhận action thật. Chế độ này không mô phỏng các quyết định kiểm duyệt hoặc audit event.
-        </p>
-        <Link href="/admin/settings" className="focus-ring mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
-          Mở Settings
+      <ModulePlaceholder
+        shellName="Quản trị"
+        service="social-community-service"
+        title="Hàng đợi đang trống"
+        summary="Báo cáo từ hộp thoại Report trên /feed sẽ được gom về đây khi worker kiểm duyệt hoàn tất. Không mô phỏng quyết định kiểm duyệt hoặc audit event."
+        plannedItems={["Bài viết và bình luận bị gắn cờ trên /feed", "Ẩn bài viết / cảnh cáo tài khoản vi phạm", "Nhật ký xử lý của moderator"]}
+      >
+        <Link href="/admin/settings" className="focus-ring inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline">
+          Mở Cấu hình & phân quyền
         </Link>
-      </EmptyWorkspace>
+      </ModulePlaceholder>
     </WorkspacePage>
   );
 }
