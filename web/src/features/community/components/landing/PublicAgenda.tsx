@@ -32,7 +32,7 @@ export default function PublicAgenda({ trip }: { trip: AgendaTrip | null }) {
 
   return (
     <section id="lo-trinh-cong-khai" aria-labelledby="agenda-title" className="scroll-mt-8 py-24 md:py-36">
-      <div className="mx-auto w-full max-w-[88rem] px-6 md:px-12">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 sm:px-6 md:px-8">
         <div className="reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 id="agenda-title" className="text-[clamp(28px,4vw,56px)] font-medium leading-[1.05] tracking-tight">
             <span className="block text-muted-foreground">Lộ trình công khai</span>

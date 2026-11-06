@@ -43,11 +43,11 @@ function Choice<T extends string>({
   return (
     <fieldset className="mt-6">
       <legend className="sr-only">{label}</legend>
-      <div className="inline-flex flex-wrap rounded-md bg-muted p-0.5">
+      <div className="inline-flex flex-wrap gap-1 rounded-xl border bg-muted p-1">
         {options.map((option) => (
           <label
             key={option.id}
-            className="flex min-h-11 cursor-pointer items-center rounded px-4 text-sm text-muted-foreground has-[:checked]:bg-card has-[:checked]:font-medium has-[:checked]:text-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+            className="flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm text-muted-foreground has-[:checked]:bg-card has-[:checked]:font-medium has-[:checked]:text-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
           >
             <input type="radio" name={name} value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} className="sr-only" />
             {option.label}
@@ -61,7 +61,7 @@ function Choice<T extends string>({
 function Block({ title, text, children, index }: { title: string; text: string; children: ReactNode; index: number }) {
   return (
     <div className="reveal flex min-h-[50svh] flex-col justify-center py-10" style={{ "--i": index } as CSSProperties}>
-      <h3 className="text-[28px] font-medium leading-tight tracking-tight">{title}</h3>
+      <h3 className="text-title">{title}</h3>
       <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">{text}</p>
       {children}
     </div>
@@ -90,7 +90,7 @@ export default function FeaturesPinned() {
   return (
     <section aria-labelledby="features-title" className="bg-background">
       <div className="flex w-full flex-col lg:grid lg:grid-cols-2">
-        <div className="sticky top-0 z-10 flex h-[42svh] items-center justify-center overflow-hidden bg-muted px-6 lg:h-svh">
+        <div className="sticky top-0 z-10 flex h-[42svh] items-center justify-center overflow-hidden bg-primary-soft/50 px-6 lg:h-svh">
           <Fragment className="w-full max-w-[420px] p-4" >
             <div aria-live="polite">
               <div className="flex items-start justify-between gap-3">
@@ -98,7 +98,7 @@ export default function FeaturesPinned() {
                   <p className="text-sm text-muted-foreground">Chuyến đi mẫu</p>
                   <p className="text-lg font-semibold">Hà Giang, cao nguyên đá</p>
                 </div>
-                <span className="rounded-md bg-muted px-2 py-1 text-xs">{visibilityOptions.find((o) => o.id === visibility)?.label}</span>
+                <span className="rounded-lg bg-primary-soft px-2 py-1 text-xs font-semibold text-primary-ink">{visibilityOptions.find((o) => o.id === visibility)?.label}</span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{visibilityText[visibility]}</p>
               <ol className="mt-4">
@@ -106,7 +106,7 @@ export default function FeaturesPinned() {
                   <StopRow key={name} index={index + 1} name={name} detail={index === 0 ? "Ngày 1" : "Ngày 2"} />
                 ))}
               </ol>
-              <div className="mt-3 flex items-center justify-between rounded-md bg-muted px-3 py-2 text-sm">
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-sm">
                 <span>Bạn đồng hành</span>
                 <span className="font-medium">{access === "edit" ? "Được chỉnh sửa" : "Chỉ xem"}</span>
               </div>
@@ -126,7 +126,7 @@ export default function FeaturesPinned() {
 
         <div className="px-6 pb-16 pt-12 md:px-12 lg:pb-[10svh] lg:pt-[72px]">
           <div className="max-w-[44ch]">
-            <h2 id="features-title" className="text-[44px] font-medium leading-[1.05] tracking-tight">
+            <h2 id="features-title" className="text-display">
               Cùng chỉnh lịch trình.
             </h2>
             <Block index={0} title="Mời bạn đồng hành, chọn quyền của họ." text="Mời bằng email với quyền chỉ xem hoặc được chỉnh sửa. Chủ chuyến đi luôn kiểm soát ai được làm gì.">
@@ -146,7 +146,7 @@ export default function FeaturesPinned() {
                 }}
               >
                 <label htmlFor={expenseId} className="sr-only">Số tiền khoản chi (đồng)</label>
-                <Input id={expenseId} inputMode="numeric" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="150000" className="h-11" />
+                <Input id={expenseId} inputMode="numeric" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="150000" className="field" />
                 <Button type="submit" className="min-h-11">Thêm khoản chi</Button>
               </form>
             </Block>

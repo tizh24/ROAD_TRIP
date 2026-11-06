@@ -36,9 +36,9 @@ export default function Destinations() {
 
   return (
     <section id="diem-den" aria-labelledby="destinations-title" className="scroll-mt-8 py-24 md:py-36">
-      <div className="mx-auto w-full max-w-[88rem] px-6 md:px-12">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 sm:px-6 md:px-8">
         <div className="reveal max-w-2xl">
-          <h2 id="destinations-title" className="text-[28px] font-medium leading-tight tracking-tight">
+          <h2 id="destinations-title" className="text-title">
             Bắt đầu từ một vùng đất.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
@@ -54,7 +54,7 @@ export default function Destinations() {
           onBlurCapture={() => setPaused(false)}
         >
           <figure className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-card">
               {destinations.map((place, index) => (
                 <Image
                   key={place.id}
@@ -82,7 +82,7 @@ export default function Destinations() {
                   aria-label={`Xem lộ trình quanh ${place.name}`}
                   onMouseEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
-                  className={`focus-ring flex min-h-16 items-center justify-between gap-4 rounded-md px-4 py-3 transition-colors ${index === active ? "bg-muted" : "hover:bg-muted/60"}`}
+                  className={`focus-ring flex min-h-16 items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-colors ${index === active ? "border-primary/30 bg-primary-soft text-primary-ink" : "border-transparent hover:bg-muted/60"}`}
                 >
                   <span>
                     <span className="block text-xl font-medium">{place.name}</span>

@@ -4,8 +4,8 @@ import { footerLinks, photoCredits } from "./content";
 /** A single quiet line, with the picture credits above it in small type. */
 export default function LandingFooter() {
   return (
-    <footer className="mt-[10svh]">
-      <div className="mx-auto w-full max-w-[88rem] px-6 md:px-12">
+    <footer className="mt-[10svh] border-t bg-card/60 backdrop-blur-md">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 sm:px-6 md:px-8">
         <p className="pb-8 text-[13px] leading-relaxed text-muted-foreground">
           Ảnh:{" "}
           {photoCredits.map((credit, index) => (

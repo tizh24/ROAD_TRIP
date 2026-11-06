@@ -5,7 +5,7 @@ import { landingRoutes } from "./content";
 export default function Closing() {
   return (
     <section aria-labelledby="closing-title" className="py-24 md:py-36">
-      <div className="mx-auto w-full max-w-[88rem] px-6 md:px-12">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 sm:px-6 md:px-8">
         <form action={landingRoutes.explore} method="get" className="reveal text-[clamp(28px,5vw,56px)] leading-[1.1] tracking-tight">
           <div className="flex flex-wrap items-baseline gap-x-[0.3em] gap-y-[0.25em]">
             <h2 id="closing-title" className="font-medium">Bạn muốn đi qua đâu?</h2>

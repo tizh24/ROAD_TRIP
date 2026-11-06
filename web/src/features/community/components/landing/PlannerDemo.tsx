@@ -27,7 +27,7 @@ function Segmented<T extends string>({
     <fieldset className="flex flex-col gap-2 py-3">
       <legend className="sr-only">{label}</legend>
       <span aria-hidden="true" className="text-sm">{label}</span>
-      <div className="grid grid-cols-3 rounded-md bg-muted p-0.5">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border bg-muted p-1">
         {options.map((option) => (
           <label
             key={option.id}
@@ -97,7 +97,7 @@ export default function PlannerDemo() {
 
   return (
     <Fragment className="grid overflow-hidden lg:grid-cols-[58fr_42fr]">
-      <div className="bg-muted p-4 sm:p-6" aria-live="polite">
+      <div className="bg-primary-soft/40 p-4 sm:p-6" aria-live="polite">
         <p className="text-sm text-muted-foreground">Chuyến đi mẫu · {isPublic ? "Công khai" : "Riêng tư"}</p>
         <h3 className="mt-1 text-xl font-semibold">{sampleTrip.name}</h3>
         <div className="mt-5 space-y-5">
@@ -114,7 +114,7 @@ export default function PlannerDemo() {
                   />
                 ))}
                 {lunch && group.day === 1 && (
-                  <li className="flex min-h-12 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground">
+                  <li className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm text-muted-foreground">
                     <span className="w-5" />
                     <span className="flex-1">{sampleTrip.lunchStop.name}</span>
                     <span className="tabular-nums">{sampleTrip.lunchStop.minutes} phút</span>
