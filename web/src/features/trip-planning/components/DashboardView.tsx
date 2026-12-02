@@ -29,7 +29,7 @@ export default function DashboardView() {
   );
 
   return (
-    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+    <div className="page-stack flex-1 px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0 [&>*:last-child]:flex-1">
       <GreetingBar />
 
       {state.kind === "loading" && <DashboardSkeleton />}

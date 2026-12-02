@@ -126,7 +126,7 @@ export default function AdminPartnersPanel() {
           <Button type="button" className="mt-4 min-h-11" onClick={loadApplications}>Thử lại</Button>
         </div>
       ) : filteredApps.length === 0 ? (
-        <div className="mt-6 glass border-dashed px-6 py-14 text-center">
+        <div className="mt-6 glass flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
           <h2 className="text-sm font-bold">Không có hồ sơ nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">Hiện không có đối tác nào phù hợp với bộ lọc này.</p>
         </div>

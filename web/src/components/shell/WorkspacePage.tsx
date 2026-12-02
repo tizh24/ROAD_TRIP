@@ -20,10 +20,10 @@ export function WorkspacePage({
   children: ReactNode;
 }) {
   return (
-    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="page-stack flex-1 px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          {eyebrow && <p className="mb-0.5 text-sm text-muted-foreground">{eyebrow}</p>}
+          {eyebrow && <p className="kicker mb-1.5 !text-muted-foreground">{eyebrow}</p>}
           <h1 className="text-title">{title}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
         </div>
@@ -32,7 +32,8 @@ export function WorkspacePage({
           {actions}
         </div>
       </header>
-      <div className="min-w-0">{children}</div>
+      {/* The last block (an empty state, the main panel) grows to the bottom of the viewport instead of leaving a void under it. */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col [&>*:last-child]:flex-1">{children}</div>
     </div>
   );
 }
