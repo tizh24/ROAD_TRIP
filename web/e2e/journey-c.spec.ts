@@ -76,7 +76,9 @@ test.describe("Journey C — controlled collaboration", () => {
         response.request().method() === "PATCH" &&
         /\/api\/v1\/trips\/[^/]+\/members\/[^/]+$/.test(response.url()),
     );
-    await memberRow.getByRole("combobox").selectOption("EDIT");
+    // The permission picker is a custom listbox (OptionSelect), not a native <select>.
+    await memberRow.getByRole("combobox").click();
+    await ownerPage.getByRole("option", { name: "Có thể sửa" }).click();
     expect((await permissionResponse).ok()).toBe(true);
     await memberPage.reload();
     await expect(

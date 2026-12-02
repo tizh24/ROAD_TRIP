@@ -217,7 +217,7 @@ async function addPlace(page: Page, query: string, expectedName: string) {
   expect((await addResponse).ok()).toBe(true);
   await expect(search).toHaveValue("");
   await expect(stops).toHaveCount(previousStopCount + 1);
-  await expect(page.getByText(expectedName, { exact: true })).toBeVisible();
+  await expect(stops.filter({ hasText: expectedName })).toHaveCount(1);
 }
 
 async function mockSuccessfulGeo(page: Page) {
