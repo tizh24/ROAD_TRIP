@@ -95,12 +95,14 @@ test.describe("Journey C — controlled collaboration", () => {
       .getByRole("list", { name: "Điểm dừng ngày hiện tại" })
       .getByRole("listitem");
     await expect(stops).toHaveCount(2);
+    // The heading carries a screen-reader-only "Điểm dừng N: " prefix; keep just the place name.
     const firstName = (
       await stops.nth(0).getByRole("heading").textContent()
-    )?.trim();
+    )?.replace(/^Điểm dừng \d+:\s*/, "").trim();
+    // The heading carries a screen-reader-only "Điểm dừng N: " prefix; keep just the place name.
     const secondName = (
       await stops.nth(1).getByRole("heading").textContent()
-    )?.trim();
+    )?.replace(/^Điểm dừng \d+:\s*/, "").trim();
     expect(firstName).toBeTruthy();
     expect(secondName).toBeTruthy();
     const reorderResponse = memberPage.waitForResponse(
@@ -114,9 +116,9 @@ test.describe("Journey C — controlled collaboration", () => {
       .getByRole("button", { name: `Đưa ${secondName} lên` })
       .click();
     expect((await reorderResponse).ok()).toBe(true);
-    await expect(stops.nth(0).getByRole("heading")).toHaveText(secondName!);
+    await expect(stops.nth(0).getByRole("heading")).toContainText(secondName!);
     await memberPage.reload();
-    await expect(stops.nth(0).getByRole("heading")).toHaveText(secondName!);
+    await expect(stops.nth(0).getByRole("heading")).toContainText(secondName!);
 
     const removalResponse = ownerPage.waitForResponse(
       (response) =>
