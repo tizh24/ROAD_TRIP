@@ -37,7 +37,7 @@ test.describe("Gateway cookie BFF recovery and callback flows", () => {
 
   test("shows a recoverable error when the link has no tokens", async ({ page }) => {
     await page.goto("/auth/recovery");
-    await expect(page.locator("[role=alert]:not(#__next-route-announcer__)")).toContainText("không hợp lệ hoặc đã hết hạn");
+    await expect(page.getByText("không hợp lệ hoặc đã hết hạn").first()).toContainText("không hợp lệ hoặc đã hết hạn");
     await page.getByRole("link", { name: "Yêu cầu liên kết mới" }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
   });
@@ -54,7 +54,7 @@ test.describe("Gateway cookie BFF recovery and callback flows", () => {
           }),
     );
     await page.goto("/auth/recovery#access_token=bad&refresh_token=bad&expires_in=60");
-    await expect(page.locator("[role=alert]:not(#__next-route-announcer__)")).toBeVisible();
+    await expect(page.getByText("không hợp lệ hoặc đã hết hạn").first()).toBeVisible();
     await expect(page).toHaveURL(/\/auth\/recovery$/);
   });
 
@@ -65,7 +65,7 @@ test.describe("Gateway cookie BFF recovery and callback flows", () => {
     });
     await page.goto("/auth/callback?code=anything");
     await expect(page).toHaveURL(/\/login\?authError=callback$/);
-    await expect(page.locator("[role=alert]:not(#__next-route-announcer__)")).toContainText("Liên kết đăng nhập không hợp lệ");
+    await expect(page.getByText("Liên kết đăng nhập không hợp lệ").first()).toContainText("Liên kết đăng nhập không hợp lệ");
     expect(supabaseRequests).toEqual([]);
   });
 });

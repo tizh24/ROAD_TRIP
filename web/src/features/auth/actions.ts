@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getSafeInternalPath } from "@/lib/auth/route-protection";
-import { gatewayMutation, gatewayProfileMutation } from "@/lib/api/gateway-server";
+import { getSafeInternalPath, homePathForRole } from "@/lib/auth/route-protection";
+import { gatewayCurrentSession, gatewayMutation, gatewayProfileMutation } from "@/lib/api/gateway-server";
 import type { AuthFormState } from "@/features/auth/form-state";
 
-export type LoginState = { error: string | null };
+/** `email` is sent back with a failure so the form can keep what the user typed. */
+export type LoginState = { error: string | null; email?: string };
 
 function getText(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -23,6 +24,13 @@ function isValidEmail(email: string) {
   return /^\S+@\S+\.\S+$/.test(email);
 }
 
+/** Each failure gets its own wording, so an outage is never reported as a wrong password. */
+function loginFailureMessage(code?: string) {
+  if (code === "AUTH_INVALID") return "Email hoặc mật khẩu chưa đúng. Hãy kiểm tra lại rồi thử nhé.";
+  if (code === "AUTH_RATE_LIMITED") return "Bạn đã thử quá nhiều lần. Hãy đợi vài phút rồi đăng nhập lại.";
+  return "Dịch vụ đăng nhập đang tạm gián đoạn. Bạn chưa làm gì sai, hãy thử lại sau ít phút.";
+}
+
 export async function login(
   _previousState: LoginState,
   formData: FormData,
@@ -31,12 +39,12 @@ export async function login(
   const password = formData.get("password");
 
   if (typeof email !== "string" || typeof password !== "string") {
-    return { error: "Vui lòng nhập email và mật khẩu." };
+    return { error: "Vui lòng nhập email và mật khẩu.", email: typeof email === "string" ? email : undefined };
   }
 
   const normalizedEmail = email.trim().toLowerCase();
   if (!isValidEmail(normalizedEmail) || password.length < 8) {
-    return { error: "Email hoặc mật khẩu không hợp lệ." };
+    return { error: "Email hoặc mật khẩu không hợp lệ.", email };
   }
 
   const result = await gatewayMutation<{ authenticated: boolean }>("/auth/login", {
@@ -44,14 +52,16 @@ export async function login(
     password,
   });
   if (result.error || !result.data?.authenticated) {
-    return { error: "Không thể đăng nhập. Hãy kiểm tra lại email và mật khẩu." };
+    return { error: loginFailureMessage(result.error?.code), email };
   }
 
   revalidatePath("/", "layout");
   (await cookies()).set("rt_login_completed", "password", {
     path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 120,
   });
-  redirect(getSafeInternalPath(formData.get("next")) ?? "/dashboard");
+  // Without an explicit ?next=, each role lands in its own area (admin, partner, traveler).
+  const session = await gatewayCurrentSession();
+  redirect(getSafeInternalPath(formData.get("next")) ?? homePathForRole(session.data?.platformRole));
 }
 
 export async function signUp(

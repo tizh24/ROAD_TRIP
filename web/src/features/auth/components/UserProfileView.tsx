@@ -1,8 +1,104 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bookmark, Compass, Settings, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronRight, CreditCard, Map, Settings, Store } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const accountLinks = [
+  { href: "/profile/settings", label: "Cài đặt tài khoản", sub: "Tên hiển thị, email và mật khẩu", icon: Settings },
+  { href: "/profile/billing", label: "Thanh toán & hoá đơn", sub: "Trạng thái gói cước hiện tại", icon: CreditCard },
+  { href: "/partner/register", label: "Đăng ký trở thành đối tác", sub: "Đưa homestay, trạm dừng lên bản đồ", icon: Store },
+];
 
 export default function UserProfileView() {
-  return <div className="min-h-screen bg-background pb-16"><section className="bg-secondary px-4 py-14 text-white sm:px-6"><div className="page-shell px-0"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-200">Không gian cá nhân</p><h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-[-.04em] sm:text-5xl">Nơi những hành trình<br />thuộc về bạn.</h1><p className="mt-4 max-w-xl text-sm leading-6 text-white/75">Hồ sơ sẽ phản ánh những chuyến đi, câu chuyện và mức riêng tư bạn chọn chia sẻ.</p></div></section><div className="page-shell grid gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[18rem_minmax(0,1fr)]"><aside className="surface-card h-fit p-6"><div className="flex h-16 w-16 items-center justify-center rounded-xl bg-primary-strong text-2xl font-extrabold text-white">RT</div><h2 className="mt-5 text-2xl font-extrabold">Hồ sơ của bạn</h2><p className="mt-2 text-sm leading-6 text-text-sub">Thông tin công khai và avatar sẽ được hiển thị khi profile editing được kết nối.</p><Link href="/profile/settings" className="focus-ring mt-6 inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"><Settings size={16} /> Cài đặt hồ sơ</Link></aside><section className="space-y-8"><div className="border-b border-border-main pb-6"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-primary">Hành trình</p><h2 className="mt-2 text-3xl font-extrabold tracking-[-.03em]">Những gì bạn đang lên kế hoạch.</h2><p className="mt-3 text-sm text-text-sub">Danh sách thực tế của bạn luôn ở My Journeys.</p><Link href="/trips" className="focus-ring mt-5 inline-flex items-center gap-2 rounded-lg bg-primary-strong px-5 py-3 text-sm font-bold text-white hover:bg-primary-strong/90">Mở My Journeys <ArrowRight size={16} /></Link></div><div className="grid gap-5 sm:grid-cols-2"><section className="surface-card p-6"><Compass className="text-secondary" /><h3 className="mt-5 text-xl font-extrabold">Chuyến đi của tôi</h3><p className="mt-2 text-sm leading-6 text-text-sub">Tạo, tiếp tục và quản lý các lịch trình mà bạn có quyền truy cập.</p><Link href="/trips" className="focus-ring mt-5 inline-flex text-sm font-bold text-primary underline">Xem hành trình</Link></section><section className="surface-card p-6"><Bookmark className="text-secondary" /><h3 className="mt-5 text-xl font-extrabold">Đã lưu</h3><p className="mt-2 text-sm leading-6 text-text-sub">Tính năng lưu lộ trình công khai chưa được kết nối trong phiên bản này.</p><span className="mt-5 inline-block rounded-full bg-background-warm px-3 py-1.5 text-xs font-bold text-text-sub">Chưa khả dụng</span></section></div><div className="flex gap-3 rounded-card border border-border-main bg-surface p-5 text-sm text-text-sub"><ShieldCheck className="shrink-0 text-secondary" size={19} />Các thiết lập riêng tư, vị trí và dữ liệu tài khoản được quản lý trong Settings.</div></section></div></div>;
+  return (
+    <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
+      <header className="glass overflow-hidden">
+        <div className="h-32 bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-500 sm:h-36" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4 px-6 pb-6">
+          <div className="-mt-10 flex items-end gap-4">
+            <div
+              className="grid size-20 shrink-0 place-items-center rounded-2xl border-4 border-card bg-primary text-2xl font-bold text-primary-foreground shadow-md"
+              aria-hidden="true"
+            >
+              RT
+            </div>
+            <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-title">Hồ sơ của bạn</h1>
+                <span className="rounded-lg border border-primary/20 bg-primary-soft px-2.5 py-0.5 text-[0.6875rem] font-semibold text-primary-ink">
+                  Traveler Account
+                </span>
+              </div>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Hồ sơ phản ánh những chuyến đi, câu chuyện và mức riêng tư bạn chọn chia sẻ.
+              </p>
+            </div>
+          </div>
+          <Button asChild>
+            <Link href="/profile/settings">
+              <Settings aria-hidden="true" /> Chỉnh sửa hồ sơ
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-12">
+        <section aria-labelledby="profile-trips" className="glass space-y-3.5 p-5 lg:col-span-8">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="profile-trips" className="text-sm font-bold">Những gì bạn đang lên kế hoạch</h2>
+            <Link href="/trips" className="focus-ring rounded text-xs font-semibold text-primary hover:underline">
+              Quản lý toàn bộ tại Chuyến đi →
+            </Link>
+          </div>
+          <p className="text-sm text-muted-foreground">Danh sách thực tế của bạn luôn nằm ở mục Chuyến đi.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-border/80 bg-muted/60 p-4">
+              <Map className="size-5 text-primary" aria-hidden="true" />
+              <p className="mt-2 text-sm font-bold">Chuyến đi của tôi</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                Tạo, tiếp tục và quản lý các lịch trình mà bạn có quyền truy cập.
+              </p>
+            </div>
+            <div className="rounded-xl border border-dashed p-4">
+              <p className="text-sm font-bold">Đã lưu</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                Tính năng lưu lộ trình công khai chưa được kết nối trong phiên bản này.
+              </p>
+            </div>
+          </div>
+          <Button asChild>
+            <Link href="/trips">
+              Mở Chuyến đi <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </section>
+
+        <aside aria-labelledby="account-links" className="glass space-y-3 p-5 lg:col-span-4">
+          <h2 id="account-links" className="text-sm font-bold">Liên kết quản lý tài khoản</h2>
+          <ul className="space-y-2">
+            {accountLinks.map(({ href, label, sub, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="focus-ring flex min-h-14 items-center justify-between gap-2 rounded-xl border border-border/80 bg-muted/60 p-3 text-left transition-all hover:border-primary/40 hover:bg-primary-soft/60"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary-soft text-primary">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-bold">{label}</span>
+                      <span className="block truncate text-[0.6875rem] text-muted-foreground">{sub}</span>
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  );
 }

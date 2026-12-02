@@ -10,8 +10,25 @@ import {
   revokeInvitation,
 } from "../api/trips";
 import type { Invitation, Member } from "../api/trip-model";
+import {
+  COLLAB_PAGE_SIZE,
+  countInvitations,
+  countMembers,
+  memberLabel,
+  selectInvitations,
+  selectMembers,
+  type InvitationFilter,
+  type MemberFilter,
+} from "../api/collaboration-model";
 import { trackAnalytics } from "@/lib/analytics/analytics";
 import FeedbackState from "@/components/ui/FeedbackState";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import InvitationList from "./collaboration/InvitationList";
+import InviteForm from "./collaboration/InviteForm";
+import ListControls from "./collaboration/ListControls";
+import LoadMore from "./collaboration/LoadMore";
+import MemberList from "./collaboration/MemberList";
+import { notify } from "@/lib/notify";
 
 type PendingAction = "invite" | `member:${string}` | `invitation:${string}`;
 
@@ -24,6 +41,13 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [pendingAction, setPendingAction] = useState<PendingAction>();
+  const [memberFilter, setMemberFilter] = useState<MemberFilter>("ALL");
+  const [memberQuery, setMemberQuery] = useState("");
+  const [memberPage, setMemberPage] = useState({ key: "", size: COLLAB_PAGE_SIZE });
+  const [memberToRemove, setMemberToRemove] = useState<Member>();
+  const [invitationFilter, setInvitationFilter] = useState<InvitationFilter>("PENDING");
+  const [invitationQuery, setInvitationQuery] = useState("");
+  const [invitationPage, setInvitationPage] = useState({ key: "", size: COLLAB_PAGE_SIZE });
 
   const load = useCallback(async () => {
     const [nextMembers, nextInvitations] = await Promise.all([
@@ -65,13 +89,15 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
       setShareLink(link);
       setEmail("");
       await load();
+      let copied = true;
       try {
         await navigator.clipboard?.writeText(link);
       } catch {
-        // The visible link remains available when clipboard permission is denied.
+        copied = false; // The visible link remains available when clipboard permission is denied.
       }
+      notify.success(copied ? "Đã tạo lời mời và sao chép liên kết." : "Đã tạo lời mời. Hãy sao chép liên kết bên dưới để gửi.")
     } catch (cause) {
-      setError(message(cause, "Không thể tạo lời mời."));
+      notify.error("Không thể tạo lời mời.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -83,8 +109,9 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await changeMemberPermission(tripId, userId, nextPermission);
       await load();
+      notify.success(nextPermission === "EDIT" ? "Đã cho phép chỉnh sửa." : "Đã chuyển sang chỉ xem.");
     } catch (cause) {
-      setError(message(cause, "Không thể cập nhật quyền."));
+      notify.error("Không thể cập nhật quyền.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -96,8 +123,9 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await removeMember(tripId, userId);
       await load();
+      notify.success("Đã gỡ thành viên khỏi chuyến đi.");
     } catch (cause) {
-      setError(message(cause, "Không thể gỡ thành viên."));
+      notify.error("Không thể gỡ thành viên.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -109,141 +137,123 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await revokeInvitation(tripId, invitationId);
       await load();
+      notify.success("Đã thu hồi lời mời.");
     } catch (cause) {
-      setError(message(cause, "Không thể thu hồi lời mời."));
+      notify.error("Không thể thu hồi lời mời.", { cause });
     } finally {
       setPendingAction(undefined);
     }
   }
 
-  const activeMembers = members.filter((member) => member.status === "ACTIVE");
+  const memberPageKey = `${memberFilter}|${memberQuery}`;
+  const memberSize = memberPage.key === memberPageKey ? memberPage.size : COLLAB_PAGE_SIZE;
+  const memberRows = selectMembers(members, { filter: memberFilter, query: memberQuery });
+  const visibleMembers = memberRows.slice(0, memberSize);
+
+  const invitationPageKey = `${invitationFilter}|${invitationQuery}`;
+  const invitationSize = invitationPage.key === invitationPageKey ? invitationPage.size : COLLAB_PAGE_SIZE;
+  const invitationRows = selectInvitations(invitations, { filter: invitationFilter, query: invitationQuery });
+  const visibleInvitations = invitationRows.slice(0, invitationSize);
+
+  const memberFilters: { id: MemberFilter; label: string }[] = [
+    { id: "ALL", label: "Tất cả" },
+    { id: "EDIT", label: "Có thể sửa" },
+    { id: "VIEW", label: "Chỉ xem" },
+  ];
+  const invitationFilters: { id: InvitationFilter; label: string }[] = [
+    { id: "PENDING", label: "Đang chờ" },
+    { id: "ALL", label: "Tất cả" },
+  ];
 
   return (
-    <section
-      className="surface-card mt-8 p-6"
-      aria-labelledby="collaboration-title"
-    >
-      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-secondary">Cùng lập kế hoạch</p>
-      <h2 id="collaboration-title" className="mt-2 text-h3 text-text-main">
+    <section aria-labelledby="collaboration-title" className="glass p-5">
+      <h2 id="collaboration-title" className="flex items-center gap-2 text-sm font-semibold">
         Cộng tác viên
       </h2>
+      <p className="mt-1 text-sm text-muted-foreground">Cùng lập kế hoạch với bạn đồng hành.</p>
       {error && <div className="mt-5"><FeedbackState kind="error" title="Không thể cập nhật cộng tác viên" description={error} actionLabel="Thử lại" onAction={() => void load().catch(() => undefined)} /></div>}
 
-      <form onSubmit={(event) => void invite(event)} className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <label className="sr-only" htmlFor="invite-email">
-          Email người được mời
-        </label>
-        <input
-          id="invite-email"
-          type="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="field min-w-0 bg-white sm:flex-1"
-          placeholder="email@example.com"
+      <InviteForm
+        email={email}
+        permission={permission}
+        busy={pendingAction !== undefined}
+        inviting={pendingAction === "invite"}
+        shareLink={shareLink}
+        onEmail={setEmail}
+        onPermission={setPermission}
+        onSubmit={(event) => void invite(event)}
+      />
+
+      <div className="mt-8">
+        <h3 className="text-sm font-bold">
+          Thành viên
+          <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{memberRows.length}</span>
+        </h3>
+        <ListControls
+          searchLabel="Tìm thành viên"
+          query={memberQuery}
+          onQuery={setMemberQuery}
+          filterLabel="Lọc thành viên theo quyền"
+          filters={memberFilters.map((item) => ({ ...item, count: countMembers(members, item.id) }))}
+          active={memberFilter}
+          onFilter={(id) => setMemberFilter(id as MemberFilter)}
         />
-        <select
-          aria-label="Quyền lời mời"
-          value={permission}
-          onChange={(event) => setPermission(event.target.value as "VIEW" | "EDIT")}
-          className="rounded-xl border border-border-main bg-surface px-3 py-3 sm:w-auto"
-        >
-          <option value="VIEW">Chỉ xem</option>
-          <option value="EDIT">Có thể sửa</option>
-        </select>
-        <button
-          disabled={pendingAction !== undefined}
-          className="focus-ring w-full rounded-xl bg-primary-strong px-4 py-3 text-sm font-bold text-white shadow-card hover:bg-primary-strong/90 disabled:opacity-50 sm:w-auto"
-        >
-          {pendingAction === "invite" ? "Đang mời…" : "Mời"}
-        </button>
-      </form>
-
-      {shareLink && (
-        <div className="mt-3 rounded-xl bg-success/10 p-3 text-sm text-success" role="status">
-          Đã tạo lời mời. Liên kết có thể đã được sao chép; bạn cũng có thể{" "}
-          <a className="font-bold underline" href={shareLink}>
-            mở liên kết mời
-          </a>
-          .
-        </div>
-      )}
-
-      {loading ? (
-        <p className="mt-6 text-sm text-gray-600">Đang tải thành viên…</p>
-      ) : (
-        <ul className="mt-6 space-y-3" aria-label="Thành viên chuyến đi">
-          {activeMembers.map((member) => {
-            const memberBusy = pendingAction === `member:${member.userId}`;
-            return (
-              <li
-                key={member.userId}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-background-warm p-3 text-sm"
-              >
-                <span>
-                  <strong>{member.role === "OWNER" ? "Chủ chuyến đi" : "Thành viên"}</strong>
-                  <span className="ml-2 text-gray-600">{member.userId}</span>
-                </span>
-                {member.role === "MEMBER" && (
-                  <span className="flex gap-2">
-                    <select
-                      aria-label={`Quyền của ${member.userId}`}
-                      disabled={memberBusy}
-                      value={member.permission}
-                      onChange={(event) =>
-                        void updateMember(
-                          member.userId,
-                          event.target.value as "VIEW" | "EDIT",
-                        )
-                      }
-                      className="rounded border px-2"
-                    >
-                      <option value="VIEW">Chỉ xem</option>
-                      <option value="EDIT">Có thể sửa</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={memberBusy}
-                      onClick={() => void remove(member.userId)}
-                      className="rounded border border-red-200 px-2 text-red-700 disabled:opacity-50"
-                    >
-                      {memberBusy ? "Đang xử lý…" : "Gỡ"}
-                    </button>
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+        {loading ? (
+          <p className="mt-4 text-sm text-muted-foreground">Đang tải thành viên…</p>
+        ) : memberRows.length === 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">Không có thành viên phù hợp.</p>
+        ) : (
+          <MemberList
+            members={visibleMembers}
+            pendingUserId={pendingAction?.startsWith("member:") ? pendingAction.slice(7) : undefined}
+            onPermission={(userId, next) => void updateMember(userId, next)}
+            onRemove={setMemberToRemove}
+          />
+        )}
+        <LoadMore shown={visibleMembers.length} total={memberRows.length} noun="thành viên" onMore={() => setMemberPage({ key: memberPageKey, size: memberSize + COLLAB_PAGE_SIZE })} />
+      </div>
 
       {invitations.length > 0 && (
-        <div className="mt-6">
-          <h3 className="font-bold">Lời mời</h3>
-          <ul className="mt-2 space-y-2">
-            {invitations.map((invitation) => {
-              const invitationBusy = pendingAction === `invitation:${invitation.id}`;
-              return (
-                <li key={invitation.id} className="flex flex-wrap justify-between gap-2 text-sm">
-                  <span>
-                    {invitation.inviteeEmail} · {invitation.permission} · {invitation.status}
-                  </span>
-                  {invitation.status === "PENDING" && (
-                    <button
-                      type="button"
-                      disabled={invitationBusy}
-                      onClick={() => void revoke(invitation.id)}
-                      className="font-bold text-red-700 underline disabled:opacity-50"
-                    >
-                      {invitationBusy ? "Đang thu hồi…" : "Thu hồi"}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <div className="mt-8">
+          <h3 className="text-sm font-bold">
+            Lời mời
+            <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{invitationRows.length}</span>
+          </h3>
+          <ListControls
+            searchLabel="Tìm lời mời theo email"
+            query={invitationQuery}
+            onQuery={setInvitationQuery}
+            filterLabel="Lọc lời mời theo trạng thái"
+            filters={invitationFilters.map((item) => ({ ...item, count: countInvitations(invitations, item.id) }))}
+            active={invitationFilter}
+            onFilter={(id) => setInvitationFilter(id as InvitationFilter)}
+          />
+          {invitationRows.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">Không có lời mời phù hợp.</p>
+          ) : (
+            <InvitationList
+              invitations={visibleInvitations}
+              pendingInvitationId={pendingAction?.startsWith("invitation:") ? pendingAction.slice(11) : undefined}
+              onRevoke={(id) => void revoke(id)}
+            />
+          )}
+          <LoadMore shown={visibleInvitations.length} total={invitationRows.length} noun="lời mời" onMore={() => setInvitationPage({ key: invitationPageKey, size: invitationSize + COLLAB_PAGE_SIZE })} />
         </div>
       )}
+
+      <ConfirmDialog
+        open={memberToRemove !== undefined}
+        title="Gỡ thành viên khỏi chuyến đi?"
+        description={memberToRemove ? `${memberLabel(memberToRemove)} sẽ không còn truy cập được chuyến đi này. Bạn có thể mời lại sau.` : ""}
+        confirmLabel="Gỡ thành viên"
+        busy={memberToRemove !== undefined && pendingAction === `member:${memberToRemove.userId}`}
+        onClose={() => setMemberToRemove(undefined)}
+        onConfirm={() => {
+          const target = memberToRemove;
+          if (!target) return;
+          void remove(target.userId).finally(() => setMemberToRemove(undefined));
+        }}
+      />
     </section>
   );
 }

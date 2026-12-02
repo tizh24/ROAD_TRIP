@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildLoginUrl,
   getSafeInternalPath,
+  homePathForRole,
   hasGatewayAuthCookie,
   isProtectedRoute,
 } from "./route-protection.ts";
@@ -20,7 +21,7 @@ test("protects every authenticated application route tree", () => {
   assert.equal(isProtectedRoute("/profile/settings"), true);
   assert.equal(isProtectedRoute("/profile/community-member"), false);
   assert.equal(isProtectedRoute("/memory/journey-123"), true);
-  assert.equal(isProtectedRoute("/feed"), true);
+  assert.equal(isProtectedRoute("/feed"), false);
   assert.equal(isProtectedRoute("/partner/analytics"), true);
   assert.equal(isProtectedRoute("/admin/finance"), true);
   assert.equal(isProtectedRoute("/travel-book/book-123"), true);
@@ -68,4 +69,12 @@ test("accepts internal return paths and rejects redirect injection", () => {
   assert.equal(getSafeInternalPath("//evil.example/trips"), null);
   assert.equal(getSafeInternalPath("/\\evil.example/trips"), null);
   assert.equal(getSafeInternalPath("/trips\r\nLocation: https://evil.example"), null);
+});
+
+test("each role lands in its own area after sign-in", () => {
+  assert.equal(homePathForRole("ADMIN"), "/admin");
+  assert.equal(homePathForRole("PARTNER"), "/partner");
+  assert.equal(homePathForRole("USER"), "/dashboard");
+  assert.equal(homePathForRole("MODERATOR"), "/admin/moderation");
+  assert.equal(homePathForRole(undefined), "/dashboard");
 });

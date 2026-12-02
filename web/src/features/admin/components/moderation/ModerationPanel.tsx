@@ -1,4 +1,145 @@
 "use client";
-import Link from "next/link";
-import { AlertTriangle, ArrowRight, ClipboardCheck, ShieldCheck } from "lucide-react";
-export default function ModerationPanel() { return <div className="min-h-full bg-[#f4f6f3] p-4 sm:p-8"><div className="mx-auto max-w-6xl"><header className="flex flex-col gap-4 border-b border-border-main pb-8 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-secondary">Trust & safety</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.04em] text-text-main">Hàng đợi kiểm duyệt</h1><p className="mt-3 max-w-xl text-sm leading-6 text-text-sub">Mọi quyết định cần có nội dung, bằng chứng và audit trail. Hành động chỉ khả dụng khi moderation API được kết nối.</p></div><span className="w-fit rounded-full bg-background-warm px-3 py-2 text-xs font-bold text-text-sub">Chưa có dữ liệu live</span></header><section className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="rounded-[1.75rem] border border-border-main bg-surface p-7"><ClipboardCheck className="text-secondary" size={26} /><h2 className="mt-6 text-2xl font-extrabold">Hàng đợi đang trống</h2><p className="mt-3 max-w-lg text-sm leading-6 text-text-sub">Khi có report hoặc nội dung chờ xét duyệt, chúng sẽ xuất hiện tại đây với mức độ ưu tiên, ngữ cảnh và các thao tác đã được kiểm soát.</p></div><aside className="rounded-[1.75rem] bg-secondary p-6 text-white"><ShieldCheck className="text-[#f2c369]" size={22} /><h2 className="mt-5 text-xl font-extrabold">Nguyên tắc xử lý</h2><p className="mt-3 text-sm leading-6 text-white/75">Không approve, reject hoặc remove nội dung nếu không có data source và xác nhận action thật.</p><Link href="/admin/settings" className="focus-ring mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#f2c369] underline">Mở Settings <ArrowRight size={15} /></Link></aside></section><div className="mt-6 flex gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-text-main"><AlertTriangle className="shrink-0 text-warning" size={18} />Chế độ này không mô phỏng các quyết định kiểm duyệt hoặc audit event.</div></div></div>; }
+
+import { useCallback, useEffect, useState } from "react";
+import { notify } from "@/lib/notify";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import LoadError from "@/components/ui/LoadError";
+import {
+  fetchModerationReports,
+  resolveModerationReport,
+  setPostModerationStatus,
+  type ModerationReport,
+} from "@/features/community/api/community";
+
+const targetLabel: Record<string, string> = { POST: "Bài viết", COMMENT: "Bình luận", TRIP: "Chuyến đi", USER: "Người dùng" };
+const isOpen = (report: ModerationReport) => report.status === "PENDING" || report.status === "OPEN";
+
+function statusLabel(status: string) {
+  if (status === "RESOLVED") return "Đã xử lý";
+  if (status === "DISMISSED") return "Đã bỏ qua";
+  return "Chờ xử lý";
+}
+
+/** Moderation queue backed by GET/PATCH /community/moderation/*. Hiding a post is a separate, explicit action. */
+export default function ModerationPanel() {
+  const [reports, setReports] = useState<readonly ModerationReport[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>();
+  const [busyId, setBusyId] = useState<string>();
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [onlyOpen, setOnlyOpen] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(undefined);
+    try {
+      setReports(await fetchModerationReports());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể tải hàng đợi kiểm duyệt.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
+
+  async function resolve(report: ModerationReport, status: "RESOLVED" | "DISMISSED", hidePost = false) {
+    setBusyId(report.id);
+    try {
+      if (hidePost && report.target_type === "POST") await setPostModerationStatus(report.target_id, "HIDDEN");
+      await resolveModerationReport(report.id, status, notes[report.id]?.trim() || undefined);
+      setReports((prev) => prev.map((item) => (item.id === report.id ? { ...item, status } : item)));
+      notify.success(hidePost ? "Đã ẩn bài viết và đóng báo cáo." : "Đã cập nhật báo cáo.");
+    } catch (err) {
+      notify.error("Không thể xử lý báo cáo.", { cause: err });
+    } finally {
+      setBusyId(undefined);
+    }
+  }
+
+  const visible = onlyOpen ? reports.filter(isOpen) : reports;
+  const openCount = reports.filter(isOpen).length;
+
+  return (
+    <WorkspacePage
+      eyebrow="Admin Console"
+      title="Hàng đợi kiểm duyệt"
+      description="Báo cáo từ cộng đồng. Mỗi quyết định được ghi cùng ghi chú và người xử lý."
+      status={`Chờ xử lý: ${openCount}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Lọc báo cáo" className="inline-flex gap-1 rounded-xl border bg-muted p-1">
+          {[{ v: true, l: "Chờ xử lý" }, { v: false, l: "Tất cả" }].map((tab) => (
+            <button
+              key={tab.l}
+              type="button"
+              aria-pressed={onlyOpen === tab.v}
+              onClick={() => setOnlyOpen(tab.v)}
+              className={`focus-ring min-h-11 rounded-lg px-3 text-xs font-semibold sm:min-h-9 ${onlyOpen === tab.v ? "bg-card text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {tab.l}
+            </button>
+          ))}
+        </div>
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => void load()}>Làm mới</Button>
+      </div>
+
+      {loading ? (
+        <div className="mt-6 grid gap-2" aria-busy="true" aria-label="Đang tải báo cáo">
+          {[1, 2, 3].map((n) => <Skeleton key={n} className="h-28 rounded-2xl" />)}
+        </div>
+      ) : error ? (
+        <LoadError title="Chưa tải được hàng đợi" error={error} onRetry={() => void load()} />
+      ) : visible.length === 0 ? (
+        <div className="glass mt-6 border-dashed px-6 py-14 text-center">
+          <h2 className="text-sm font-bold">Hàng đợi đang trống</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Báo cáo từ hộp thoại Report trên /feed sẽ xuất hiện tại đây.</p>
+        </div>
+      ) : (
+        <ul className="mt-6 grid gap-3">
+          {visible.map((report) => (
+            <li key={report.id} className="glass p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{targetLabel[report.target_type] ?? report.target_type}: {report.reason}</p>
+                  {report.details && <p className="mt-1 text-sm text-muted-foreground">{report.details}</p>}
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">
+                    {report.target_id} · {new Date(report.created_at).toLocaleString("vi-VN")}
+                  </p>
+                </div>
+                <span className="rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold">{statusLabel(report.status)}</span>
+              </div>
+              {isOpen(report) && (
+                <div className="mt-3 grid gap-3">
+                  <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
+                    Ghi chú xử lý
+                    <Textarea
+                      value={notes[report.id] ?? ""}
+                      onChange={(event) => setNotes((prev) => ({ ...prev, [report.id]: event.target.value }))}
+                      rows={2}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {report.target_type === "POST" && (
+                      <Button type="button" variant="destructive" className="min-h-11" disabled={busyId === report.id} onClick={() => void resolve(report, "RESOLVED", true)}>
+                        Ẩn bài viết và đóng
+                      </Button>
+                    )}
+                    <Button type="button" className="min-h-11" disabled={busyId === report.id} onClick={() => void resolve(report, "RESOLVED")}>Đã xử lý</Button>
+                    <Button type="button" variant="outline" className="min-h-11" disabled={busyId === report.id} onClick={() => void resolve(report, "DISMISSED")}>Bỏ qua</Button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </WorkspacePage>
+  );
+}

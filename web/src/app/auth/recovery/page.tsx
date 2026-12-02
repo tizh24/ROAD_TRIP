@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { requestGateway } from "@/features/trip-planning/api/gateway-request";
 import { z } from "zod";
+import AuthStage from "@/features/auth/components/AuthStage";
+import { Card } from "@/components/ui/card";
+import { notify } from "@/lib/notify";
 
 // Supabase delivers recovery tokens in the URL fragment. They are handed to the
 // Gateway immediately, which verifies them and issues HttpOnly cookies.
@@ -19,7 +22,7 @@ export default function RecoveryPage() {
     const expiresIn = Number(params.get("expires_in"));
     window.history.replaceState(null, "", window.location.pathname);
     if (!accessToken || !refreshToken || !Number.isFinite(expiresIn)) {
-      queueMicrotask(() => setFailed(true));
+      queueMicrotask(() => { setFailed(true); notify.error("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.", { id: "recovery" }); });
       return;
     }
     requestGateway(
@@ -32,21 +35,24 @@ export default function RecoveryPage() {
       z.object({ authenticated: z.boolean() }),
     )
       .then(() => router.replace("/reset-password"))
-      .catch(() => setFailed(true));
+      .catch(() => { setFailed(true); notify.error("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.", { id: "recovery" }); });
   }, [router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      {failed ? (
-        <p role="alert" className="text-center text-sm">
-          Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.{" "}
-          <Link href="/forgot-password" className="font-bold text-primary underline">
-            Yêu cầu liên kết mới
-          </Link>
-        </p>
-      ) : (
-        <p role="status" className="text-sm">Đang xác minh liên kết…</p>
-      )}
-    </main>
+    <AuthStage backHref="/login" backLabel="Về đăng nhập">
+      <Card className="relative z-10 w-full max-w-sm gap-4 p-8 shadow-lg">
+        <h1 className="text-xl font-semibold">Đặt lại mật khẩu</h1>
+        {failed ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.{" "}
+            <Link href="/forgot-password" className="font-medium text-foreground underline underline-offset-4">
+              Yêu cầu liên kết mới
+            </Link>
+          </p>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">Đang xác minh liên kết…</p>
+        )}
+      </Card>
+    </AuthStage>
   );
 }

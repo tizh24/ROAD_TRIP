@@ -8,7 +8,9 @@ type GatewayEnvelope<T> = {
 };
 
 function gatewayBaseUrl() {
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4100";
+  // NEXT_PUBLIC_API_URL is inlined at build time for the browser. Server actions in a container
+  // need the gateway address on the internal network, supplied at runtime.
+  return process.env.GATEWAY_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4100";
 }
 
 export async function gatewayPublic<T>(path: string): Promise<GatewayEnvelope<T>> {
@@ -85,6 +87,18 @@ export async function gatewayCurrentSession(): Promise<GatewayEnvelope<{
   } catch {
     return { error: { code: "GATEWAY_UNAVAILABLE" } };
   }
+}
+
+export type Viewer =
+  | { status: "signed-in"; user: { id: string; email?: string; platformRole?: "USER" | "PARTNER" | "MODERATOR" | "ADMIN" } }
+  | { status: "signed-out" };
+
+/** Who is looking at a public page: signed in only when the gateway confirms the session, otherwise a visitor. */
+export async function getViewer(): Promise<Viewer> {
+  const cookieStore = await cookies();
+  if (!cookieStore.has(process.env.NEXT_PUBLIC_AUTH_ACCESS_COOKIE_NAME ?? "rt_access")) return { status: "signed-out" };
+  const session = await gatewayCurrentSession();
+  return session.data ? { status: "signed-in", user: session.data } : { status: "signed-out" };
 }
 
 export async function gatewayProfile(): Promise<GatewayEnvelope<{

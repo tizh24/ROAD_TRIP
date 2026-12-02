@@ -1,19 +1,26 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Mail,
-  RefreshCw,
-  Search,
-  Users,
-} from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import OptionSelect from "@/components/ui/OptionSelect";
+import LoadError from "@/components/ui/LoadError";
 import {
   getAdminUsers,
   updateAdminUserRole,
   type AdminUser,
 } from "@/features/partner/api/partner";
+
+const roleOptions = [
+  { value: "USER", label: "USER (Người dùng thường)" },
+  { value: "PARTNER", label: "PARTNER (Đối tác kinh doanh)" },
+  { value: "MODERATOR", label: "MODERATOR (Kiểm duyệt viên)" },
+  { value: "ADMIN", label: "ADMIN (Quản trị viên toàn quyền)" },
+] as const;
 
 export default function AdminSettingsPanel() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -21,7 +28,6 @@ export default function AdminSettingsPanel() {
   const [error, setError] = useState<string>();
   const [search, setSearch] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -48,10 +54,9 @@ export default function AdminSettingsPanel() {
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)),
       );
-      setSuccessMessage(`Đã cập nhật vai trò cho người dùng thành ${newRole}.`);
-      setTimeout(() => setSuccessMessage(null), 3000);
+      notify.success(`Đã cập nhật vai trò thành ${newRole}.`, { id: "role-updated" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể cập nhật quyền người dùng.");
+      notify.error("Không thể cập nhật quyền người dùng.", { cause: err });
     } finally {
       setUpdatingId(null);
     }
@@ -63,120 +68,80 @@ export default function AdminSettingsPanel() {
   });
 
   return (
-    <div className="mx-auto min-h-full max-w-[1400px] bg-background p-4 sm:p-8">
-      {/* Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-[.16em] text-secondary">
-            Platform Capabilities · Admin Console
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-[-.03em] text-text-main">
-            Quản trị Tài khoản & Phân quyền
-          </h1>
-          <p className="mt-1 text-sm text-text-sub">
-            Quản lý vai trò người dùng (USER, PARTNER, MODERATOR, ADMIN) và lưu vết kiểm toán hệ thống.
-          </p>
+    <WorkspacePage
+      eyebrow="Admin Console"
+      title="Quản trị tài khoản & phân quyền"
+      description="Quản lý vai trò người dùng (USER, PARTNER, MODERATOR, ADMIN) và lưu vết kiểm toán hệ thống."
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="text"
+            aria-label="Tìm theo tên hoặc email người dùng"
+            placeholder="Tìm theo tên hoặc email người dùng..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="field pl-9"
+          />
         </div>
-
-        <button
-          onClick={loadUsers}
-          className="inline-flex items-center gap-2 rounded-xl bg-secondary px-4 py-2 text-xs font-bold text-white hover:bg-secondary/90 transition"
-        >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+        <Button type="button" variant="outline" className="min-h-11" onClick={loadUsers}>
+          <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />
           Làm mới
-        </button>
+        </Button>
       </div>
 
-      {successMessage && (
-        <div className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800">
-          <CheckCircle2 size={16} />
-          <span>{successMessage}</span>
-        </div>
-      )}
-
-      {/* Search Bar */}
-      <div className="mb-6 flex items-center rounded-2xl border border-border-main bg-white px-4 py-2.5 shadow-sm max-w-md">
-        <Search size={16} className="text-text-sub mr-2.5" />
-        <input
-          type="text"
-          placeholder="Tìm theo tên hoặc email người dùng..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-transparent text-xs text-text-main outline-none"
-        />
-      </div>
-
-      {/* Users Table */}
       {loading ? (
-        <div className="py-20 text-center text-sm text-text-sub">
-          Đang tải danh sách tài khoản người dùng...
+        <div className="mt-6 grid gap-1" aria-busy="true" aria-label="Đang tải danh sách tài khoản">
+          {[1, 2, 3, 4].map((item) => (
+            <Skeleton key={item} className="h-16 rounded-2xl" />
+          ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
-          <p className="font-semibold">{error}</p>
-        </div>
+        <LoadError title="Chưa tải được danh sách người dùng" error={error} onRetry={loadUsers} />
       ) : filteredUsers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border-main bg-white p-12 text-center text-text-sub">
-          <Users className="mx-auto opacity-40" size={36} />
-          <p className="mt-2 text-sm font-bold">Không tìm thấy người dùng phù hợp</p>
+        <div className="mt-6 glass flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
+          <p className="text-base font-medium">Không tìm thấy người dùng phù hợp</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-main bg-white shadow-sm">
-          <table className="w-full text-left text-xs text-text-main">
-            <thead className="border-b border-border-main bg-gray-50/70 text-[11px] font-extrabold uppercase text-text-sub">
-              <tr>
-                <th className="px-5 py-3.5">Người dùng</th>
-                <th className="px-5 py-3.5">Email liên kết</th>
-                <th className="px-5 py-3.5">Trạng thái</th>
-                <th className="px-5 py-3.5">Ngày tham gia</th>
-                <th className="px-5 py-3.5">Vai trò nền tảng</th>
+        <div className="glass scroll-x mt-6 p-2">
+          <table className="w-full min-w-[44rem] text-left text-sm">
+            <thead>
+              <tr className="text-muted-foreground">
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Người dùng</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Email liên kết</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Trạng thái</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Ngày tham gia</th>
+                <th scope="col" className="px-4 pb-2 text-xs font-semibold">Vai trò nền tảng</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-main">
+            <tbody>
               {filteredUsers.map((user) => (
-                <tr key={user.id} className="hover:bg-gray-50/50 transition">
-                  <td className="px-5 py-4">
-                    <div className="font-bold text-text-main text-sm">{user.fullName}</div>
-                    <div className="text-[11px] font-mono text-text-sub truncate max-w-[200px]">
-                      {user.id}
-                    </div>
+                <tr key={user.id} className="border-t border-border/70 transition-colors hover:bg-primary-soft/40">
+                  <td className="px-4 py-3">
+                    <div className="font-medium">{user.fullName}</div>
+                    <div className="max-w-[200px] truncate font-mono text-xs text-muted-foreground">{user.id}</div>
                   </td>
-
-                  <td className="px-5 py-4 text-text-sub">
-                    <div className="flex items-center gap-1.5">
-                      <Mail size={13} className="text-secondary" />
-                      <span>{user.email}</span>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4">
+                  <td className="px-4 py-3 text-muted-foreground">{user.email}</td>
+                  <td className="px-4 py-3">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                        user.status === "ACTIVE"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-red-100 text-red-800"
+                      className={`inline-flex rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold ${
+                        user.status === "ACTIVE" ? "border-success/30 bg-success-soft text-success" : "border-destructive/30 bg-destructive/10 text-destructive"
                       }`}
                     >
                       {user.status === "ACTIVE" ? "Hoạt động" : "Bị khóa"}
                     </span>
                   </td>
-
-                  <td className="px-5 py-4 text-text-sub">
-                    {new Date(user.createdAt).toLocaleDateString("vi-VN")}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <select
+                  <td className="px-4 py-3 tabular-nums text-muted-foreground">{new Date(user.createdAt).toLocaleDateString("vi-VN")}</td>
+                  <td className="px-4 py-2">
+                    <OptionSelect
+                      ariaLabel={`Vai trò của ${user.fullName}`}
                       value={user.role}
                       disabled={updatingId === user.id}
-                      onChange={(e) => handleRoleChange(user.id, e.target.value as AdminUser["role"])}
-                      className="rounded-xl border border-border-main bg-white px-3 py-1.5 text-xs font-bold text-text-main outline-none focus:border-secondary transition cursor-pointer disabled:opacity-50"
-                    >
-                      <option value="USER">USER (Người dùng thường)</option>
-                      <option value="PARTNER">PARTNER (Đối tác kinh doanh)</option>
-                      <option value="MODERATOR">MODERATOR (Kiểm duyệt viên)</option>
-                      <option value="ADMIN">ADMIN (Quản trị viên toàn quyền)</option>
-                    </select>
+                      onChange={(next) => handleRoleChange(user.id, next)}
+                      options={roleOptions}
+                      className="w-auto min-w-64"
+                    />
                   </td>
                 </tr>
               ))}
@@ -184,6 +149,6 @@ export default function AdminSettingsPanel() {
           </table>
         </div>
       )}
-    </div>
+    </WorkspacePage>
   );
 }

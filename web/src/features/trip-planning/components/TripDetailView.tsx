@@ -3,16 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  MapPin,
-  Route,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { clonePublicTrip } from "@/features/trip-planning/api/public-trips";
 import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
+import { useErrorToast } from "@/lib/use-error-toast";
 
 type PublicTripDetail = {
   id: string;
@@ -39,6 +34,7 @@ export default function TripDetailView({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  useErrorToast(error, "clone-error");
 
   const clone = async () => {
     if (!isAuthenticated) {
@@ -62,173 +58,95 @@ export default function TripDetailView({
   };
 
   return (
-    <div className="min-h-[calc(100svh-72px)] overflow-x-clip bg-brand-offwhite pb-14 text-brand-charcoal sm:pb-20">
-      <section className="bg-brand-charcoal px-4 pb-12 pt-9 text-white sm:px-6 sm:pb-16 sm:pt-12">
-        <div className="page-shell px-0">
-          <Link
-            href="/explore"
-            className="focus-ring inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white/80 hover:text-white"
-          >
-            <ArrowLeft aria-hidden="true" size={18} /> Khám phá lộ trình
+    <div className="page-stack mx-auto w-full max-w-[var(--content-max)] px-[var(--space-page)] py-[var(--space-section)]">
+      <header className="glass flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="min-w-0 max-w-3xl space-y-1.5">
+          <Link href="/explore" className="focus-ring inline-flex items-center gap-1.5 rounded text-xs font-semibold text-primary-ink hover:underline">
+            <ArrowLeft aria-hidden="true" className="size-3.5" /> Khám phá lộ trình
           </Link>
-          <div className="mt-9 max-w-4xl">
-            <h1 className="text-balance text-4xl font-extrabold tracking-[-.04em] sm:text-5xl lg:text-6xl">
-              {trip.title}
-            </h1>
-            <p className="mt-5 max-w-2xl text-pretty text-sm leading-7 text-white/70 sm:text-base">
-              {trip.description ?? "Chưa có mô tả cho lộ trình này."}
-            </p>
-          </div>
-          <dl className="mt-9 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-5 text-sm text-white/80">
-            <div className="flex items-center gap-2">
-              <CalendarDays
-                aria-hidden="true"
-                size={17}
-                className="text-brand-orange"
-              />
+          <h1 className="text-title text-balance">{trip.title}</h1>
+          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{trip.description ?? "Chưa có mô tả cho lộ trình này."}</p>
+          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5">
               <dt className="sr-only">Thời gian</dt>
-              <dd>
+              <dd className="tabular-nums">
                 {trip.startDate} – {trip.endDate}
               </dd>
             </div>
-            <div className="flex items-center gap-2">
-              <Route
-                aria-hidden="true"
-                size={17}
-                className="text-brand-orange"
-              />
+            <div className="flex items-center gap-1.5">
               <dt className="sr-only">Số ngày</dt>
               <dd>{trip.days.length} ngày trong lịch trình</dd>
             </div>
           </dl>
         </div>
-      </section>
+        <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+          <Button type="button" size="lg" disabled={busy} onClick={() => void clone()}>
+            <Copy aria-hidden="true" />
+            {busy ? "Đang tạo bản sao…" : isAuthenticated ? "Clone lộ trình" : "Đăng nhập để clone"}
+          </Button>
+        </div>
+      </header>
 
-      <div className="page-shell grid gap-10 px-4 py-9 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
-        <article className="min-w-0">
-          <header className="border-b border-border-main pb-5">
-            <h2 className="text-3xl font-extrabold tracking-[-.035em] text-brand-charcoal">
-              Lịch trình theo ngày
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-text-sub">
-              Các điểm dừng công khai được sắp theo nhịp di chuyển của chuyến
-              đi.
-            </p>
-          </header>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <article className="min-w-0 space-y-4">
+          <div>
+            <h2 className="text-sm font-bold">Lịch trình theo ngày</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">Các điểm dừng công khai được sắp theo nhịp di chuyển của chuyến đi.</p>
+          </div>
 
           {trip.days.length === 0 ? (
-            <div className="border-b border-border-main py-10 text-center">
-              <MapPin
-                aria-hidden="true"
-                className="mx-auto text-brand-orange"
-                size={34}
-              />
-              <p className="mt-4 text-sm text-text-sub">
-                Lộ trình này chưa có điểm dừng công khai.
-              </p>
+            <div className="glass border-dashed px-6 py-12 text-center">
+              <p className="text-sm text-muted-foreground">Lộ trình này chưa có điểm dừng công khai.</p>
             </div>
           ) : (
-            <ol className="mt-8 space-y-9">
-              {trip.days.map((day, dayPosition) => (
-                <li key={day.id} className="relative pl-8 sm:pl-11">
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-1 flex size-6 items-center justify-center rounded-full bg-primary-strong text-xs font-extrabold text-white sm:size-7"
-                  >
-                    {day.dayIndex}
-                  </span>
-                  {dayPosition < trip.days.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-[-2.25rem] left-[11px] top-8 w-px bg-border-main sm:left-[13px]"
-                    />
-                  )}
-                  <div className="border-b border-border-main pb-8">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h3 className="text-xl font-extrabold tracking-[-.025em] text-brand-charcoal">
-                        Ngày {day.dayIndex}
-                      </h3>
-                      <p className="text-sm font-medium text-text-sub">
-                        {day.date}
-                      </p>
-                    </div>
-                    {day.stops.length === 0 ? (
-                      <p className="mt-4 text-sm text-text-sub">
-                        Chưa có điểm dừng được công khai trong ngày này.
-                      </p>
-                    ) : (
-                      <ol className="mt-5 space-y-4">
-                        {day.stops.map((stop, index) => (
-                          <li
-                            key={stop.id}
-                            className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3"
-                          >
-                            <span className="pt-0.5 text-sm font-extrabold tabular-nums text-primary-strong">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <div>
-                              <h4 className="font-bold text-brand-charcoal">
-                                {stop.name}
-                              </h4>
-                              <p className="mt-1 text-sm leading-6 text-text-sub">
-                                {stop.address}
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
+            <ol className="grid gap-4 md:grid-cols-2">
+              {trip.days.map((day) => (
+                <li key={day.id} className="glass min-w-0 space-y-3 p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="text-sm font-bold text-primary-ink">Ngày {day.dayIndex}</h3>
+                    <p className="text-xs tabular-nums text-muted-foreground">{day.date}</p>
                   </div>
+                  {day.stops.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Chưa có điểm dừng được công khai trong ngày này.</p>
+                  ) : (
+                    <ol className="relative space-y-2 pl-6 before:absolute before:top-3 before:bottom-3 before:left-2.5 before:w-0.5 before:bg-primary/25 before:content-['']">
+                      {day.stops.map((stop, index) => (
+                        <li key={stop.id} className="relative rounded-xl border border-border/70 bg-muted/60 p-3">
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-3 -left-[1.85rem] grid size-5 place-items-center rounded-full border-2 border-card bg-primary text-[0.625rem] font-bold text-primary-foreground"
+                          >
+                            {index + 1}
+                          </span>
+                          <h4 className="text-sm font-semibold">{stop.name}</h4>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{stop.address}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </li>
               ))}
             </ol>
           )}
         </article>
 
-        <aside
-          aria-labelledby="clone-trip-heading"
-          className="h-fit border-y border-border-main py-6 lg:sticky lg:top-24 lg:border-y-0 lg:border-l lg:pl-7"
-        >
-          <Wallet aria-hidden="true" size={24} className="text-brand-orange" />
-          <h2
-            id="clone-trip-heading"
-            className="mt-4 text-2xl font-extrabold tracking-[-.03em] text-brand-charcoal"
-          >
+        <aside aria-labelledby="clone-trip-heading" className="glass h-fit space-y-3 p-5 lg:sticky lg:top-24">
+          <h2 id="clone-trip-heading" className="text-sm font-bold">
             Đưa cung đường này vào chuyến đi của bạn
           </h2>
-          <p className="mt-3 text-sm leading-6 text-text-sub">
-            Bản sao được tạo dưới dạng hành trình riêng tư để bạn điều chỉnh
-            điểm dừng, thời gian và ngân sách.
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Bản sao được tạo dưới dạng hành trình riêng tư để bạn điều chỉnh điểm dừng, thời gian và ngân sách.
           </p>
-          <p className="mt-5 border-y border-border-main py-4 text-sm font-bold text-brand-charcoal">
-            <span className="block text-xs font-bold uppercase tracking-[.12em] text-text-sub">
-              Ngân sách dự kiến
-            </span>
-            <span className="mt-1 block tabular-nums">
+          <div className="rounded-xl border border-primary/20 bg-primary-soft/70 p-3.5">
+            <p className="text-xs text-muted-foreground">Ngân sách dự kiến</p>
+            <p className="text-lg font-bold tabular-nums text-primary-ink">
               {trip.budgetAmount.toLocaleString("vi-VN")} {trip.currency}
-            </span>
-          </p>
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 text-sm font-bold leading-6 text-error"
-            >
-              {error}
             </p>
-          )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void clone()}
-            className="focus-ring mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-strong px-4 text-sm font-extrabold text-white transition-colors hover:bg-primary-strong/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {busy
-              ? "Đang tạo bản sao…"
-              : isAuthenticated
-                ? "Clone lộ trình"
-                : "Đăng nhập để clone"}
-            <ArrowRight aria-hidden="true" size={17} />
-          </button>
+          </div>
+          <Button type="button" size="lg" disabled={busy} onClick={() => void clone()} className="w-full">
+            {busy ? "Đang tạo bản sao…" : isAuthenticated ? "Clone lộ trình" : "Đăng nhập để clone"}
+            <ArrowRight aria-hidden="true" />
+          </Button>
         </aside>
       </div>
     </div>

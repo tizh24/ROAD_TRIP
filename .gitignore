@@ -33,3 +33,22 @@ docs/TRIPZ_EDITORIAL_UI_BLUEPRINT.md
 .codex/
 .impeccable/
 web/.impeccable/
+
+# taste-skill working files
+.taste-skill/
+
+# Markdown notes, specs, rules and agent/skill docs are kept local only
+*.md
+!README.md
+!**/README.md
+
+# Local Claude skills
+.claude/skills/
+
+# Browser automation sessions, agent folders and screenshots (may hold cookies/tokens)
+.playwright-mcp/
+.agents/
+**/playwright-report/
+**/.playwright/
+/landing-page.png
+/*.png

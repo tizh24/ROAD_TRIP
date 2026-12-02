@@ -1,15 +1,11 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import {
-  Calendar,
-  Compass,
-  UserCheck,
-  UserPlus,
-  Wallet,
-} from "lucide-react";
+import { UserCheck, UserPlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchUserProfile,
   toggleUserFollow,
@@ -64,7 +60,7 @@ export default function PublicProfilePage({
           : null,
       );
     } catch {
-      toast.error("Vui lòng đăng nhập để theo dõi người dùng này.");
+      notify.error("Vui lòng đăng nhập để theo dõi người dùng này.");
     } finally {
       setUpdatingFollow(false);
     }
@@ -72,97 +68,90 @@ export default function PublicProfilePage({
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-background-warm">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-[var(--space-page)] py-[var(--space-section)]" aria-busy="true" aria-label="Đang tải">
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-background-warm px-4 py-12 text-center">
-        <div className="mx-auto max-w-md rounded-2xl bg-white p-8 shadow-sm">
-          <h2 className="text-xl font-bold text-red-600">Không thể tải thông tin</h2>
-          <p className="mt-2 text-sm text-text-sub">{error || "Hồ sơ không tồn tại."}</p>
-          <Link
-            href="/feed"
-            className="mt-6 inline-flex rounded-xl bg-primary-strong px-4 py-2 text-sm font-bold text-white hover:bg-primary-strong/90"
-          >
-            Quay lại bảng tin
-          </Link>
-        </div>
+      <div className="glass mx-auto my-16 w-[min(28rem,calc(100%-2rem))] p-8 text-center">
+        <h2 className="text-title">Không thể tải thông tin</h2>
+        <p role="alert" className="mt-2 text-sm text-muted-foreground">{error || "Hồ sơ không tồn tại."}</p>
+        <Button asChild className="mt-6">
+          <Link href="/feed">Quay lại bảng tin</Link>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background-warm px-4 py-8 text-text-main sm:px-6 sm:py-12">
-      <div className="page-shell max-w-4xl px-0">
-        <section className="overflow-hidden rounded-3xl border border-border-main bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            {profile.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- profile avatars are user-supplied URLs with no fixed host allowlist.
-              <img
-                src={profile.avatarUrl}
-                alt={profile.fullName}
-                className="h-24 w-24 rounded-full object-cover ring-4 ring-primary/20"
-              />
-            ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/10 text-3xl font-black text-primary">
-                {profile.fullName.slice(0, 1).toUpperCase()}
-              </div>
-            )}
+    <div className="page-stack mx-auto w-full max-w-3xl px-[var(--space-page)] py-[var(--space-section)]">
+      <header className="glass flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+        {profile.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- profile avatars are user-supplied URLs with no fixed host allowlist.
+          <img src={profile.avatarUrl} alt={profile.fullName} className="size-20 rounded-2xl object-cover" />
+        ) : (
+          <span className="flex size-20 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground" aria-hidden="true">
+            {profile.fullName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
 
-            <div className="flex-1">
-              <h1 className="text-2xl font-black text-text-main sm:text-3xl">{profile.fullName}</h1>
-              <p className="mt-1 text-sm text-text-sub">Thành viên cộng đồng phượt Tripz</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-6 text-sm sm:justify-start">
-                <div><span className="font-extrabold text-text-main">{profile.followerCount}</span> <span className="text-text-sub">Người theo dõi</span></div>
-                <div><span className="font-extrabold text-text-main">{profile.followingCount}</span> <span className="text-text-sub">Đang theo dõi</span></div>
-                <div><span className="font-extrabold text-text-main">{profile.publicTrips.length}</span> <span className="text-text-sub">Chuyến đi công khai</span></div>
-              </div>
+        <div className="flex-1">
+          <h1 className="text-title">{profile.fullName}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Thành viên cộng đồng phượt Tripz</p>
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div className="flex items-baseline gap-1.5">
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.followerCount}</dd>
+              <dt className="text-muted-foreground">Người theo dõi</dt>
             </div>
+            <div className="flex items-baseline gap-1.5">
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.followingCount}</dd>
+              <dt className="text-muted-foreground">Đang theo dõi</dt>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <dd className="order-first text-lg font-bold tabular-nums">{profile.publicTrips.length}</dd>
+              <dt className="text-muted-foreground">Chuyến đi công khai</dt>
+            </div>
+          </dl>
+        </div>
 
-            <button
-              onClick={handleToggleFollow}
-              disabled={updatingFollow}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold shadow-sm transition active:scale-95 disabled:opacity-50 ${following ? "border border-border-main bg-gray-100 text-text-main hover:bg-gray-200" : "bg-primary-strong text-white hover:bg-primary-strong/90"}`}
-            >
-              {following ? <><UserCheck size={16} /> Đang theo dõi</> : <><UserPlus size={16} /> Theo dõi</>}
-            </button>
+        <Button type="button" variant={following ? "outline" : "default"} aria-pressed={following} className="self-start sm:self-auto" onClick={handleToggleFollow} disabled={updatingFollow}>
+          {following ? <UserCheck aria-hidden="true" /> : <UserPlus aria-hidden="true" />}
+          {following ? "Đang theo dõi" : "Theo dõi"}
+        </Button>
+      </header>
+
+      <section className="glass space-y-3 p-5" aria-labelledby="shared-trips">
+        <h2 id="shared-trips" className="text-sm font-bold">Hành trình đã chia sẻ</h2>
+        <p className="text-xs text-muted-foreground">Các chuyến đi được công khai để mọi người có thể tham khảo hoặc sao chép.</p>
+
+        {profile.publicTrips.length === 0 ? (
+          <div className="rounded-2xl border border-dashed px-6 py-14 text-center">
+            <p className="text-base font-medium">Chưa có hành trình công khai nào</p>
+            <p className="mt-1 text-sm text-muted-foreground">Người dùng này chưa chia sẻ chuyến đi công khai nào lên cộng đồng.</p>
           </div>
-        </section>
-
-        <section className="mt-10">
-          <div>
-            <h2 className="text-xl font-black text-text-main sm:text-2xl">Hành trình đã chia sẻ</h2>
-            <p className="mt-0.5 text-xs text-text-sub">Các chuyến đi được công khai để mọi người có thể tham khảo hoặc sao chép.</p>
-          </div>
-
-          {profile.publicTrips.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-border-main bg-white p-12 text-center text-text-sub">
-              <Compass className="mx-auto text-primary" size={36} />
-              <p className="mt-3 text-sm font-bold text-text-main">Chưa có hành trình công khai nào</p>
-              <p className="mt-1 text-xs text-text-sub">Người dùng này chưa chia sẻ chuyến đi công khai nào lên cộng đồng.</p>
-            </div>
-          ) : (
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {profile.publicTrips.map((trip) => (
-                <div key={trip.id} className="flex flex-col justify-between rounded-2xl border border-border-main bg-white p-5 shadow-sm transition hover:shadow-md">
-                  <div>
-                    <h3 className="text-base font-bold text-text-main">{trip.title}</h3>
-                    <div className="mt-3 flex items-center gap-2 text-xs text-text-sub"><Calendar size={14} className="text-primary" /><span>{new Date(trip.startDate).toLocaleDateString("vi-VN")} - {new Date(trip.endDate).toLocaleDateString("vi-VN")}</span></div>
-                    {trip.budgetAmount > 0 && <div className="mt-2 flex items-center gap-2 text-xs text-text-sub"><Wallet size={14} className="text-emerald-600" /><span>Dự trù: {new Intl.NumberFormat("vi-VN").format(trip.budgetAmount)} {trip.currency}</span></div>}
-                  </div>
-                  <div className="mt-5 border-t border-border-main pt-3">
-                    <Link href={`/road/${trip.id}`} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-background-warm px-4 py-2 text-xs font-bold text-text-main transition hover:bg-primary hover:text-white"><Compass size={14} /> Xem chi tiết lộ trình</Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+        ) : (
+          <ul className="grid gap-2.5">
+            {profile.publicTrips.map((trip) => (
+              <li key={trip.id} className="rounded-xl border border-border/70 bg-muted/60">
+                <Link href={`/trip/${trip.id}`} className="focus-ring grid gap-x-8 gap-y-1 rounded-xl px-4 py-3.5 transition-colors hover:bg-primary-soft/60 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold">{trip.title}</span>
+                    <span className="block text-sm tabular-nums text-muted-foreground">
+                      {new Date(trip.startDate).toLocaleDateString("vi-VN")} - {new Date(trip.endDate).toLocaleDateString("vi-VN")}
+                      {trip.budgetAmount > 0 && <> · Dự trù: {new Intl.NumberFormat("vi-VN").format(trip.budgetAmount)} {trip.currency}</>}
+                    </span>
+                  </span>
+                  <span className="text-xs font-semibold text-primary-ink">Xem chi tiết lộ trình →</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

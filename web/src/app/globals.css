@@ -2,263 +2,579 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark, .dark *));
+
+/*
+ * Tripz design tokens.
+ *
+ * Palette: the "Airy Breeze" sky-blue system from the UI/UX workbench - slate-blue paper, white cards,
+ * sky-600 primary actions, emerald for live road/partner. Both themes are defined here;
+ * the `dark` class on <html> switches them (set by the inline script in layout).
+ *
+ * RESPONSIVE RULES (apply to every component):
+ *  1. Never size layout with fixed px/rem widths or heights. Use fluid units:
+ *     %, fr, minmax(), clamp(), dvh/svh, aspect-ratio, max-w-* with w-full.
+ *  2. Viewport-tall shells use `min-h-dvh` / `h-dvh`, never `100vh` or `min-h-[NNNpx]`.
+ *  3. No `min-w-[NNrem]` on containers. Wide tables scroll inside `.scroll-x`,
+ *     the page itself must never scroll horizontally.
+ *  4. Design mobile-first: base styles are for ~320px, add sm/md/lg/xl/2xl up.
+ *  5. Sidebars collapse into drawers below `lg`; panels stack below `md`.
+ *  6. Touch targets are at least 2.5rem; spacing scales with `--space-page`.
+ */
+
 :root {
-  --font-plus-jakarta-sans: var(--font-inter-loaded), "Inter", "Be Vietnam Pro", "Aptos", "Segoe UI", sans-serif;
-  --font-be-vietnam-pro: var(--font-be-vietnam-pro-loaded), "Be Vietnam Pro", "Aptos Display", "Segoe UI", sans-serif;
-  /* shadcn/ui semantic variables, mapped to the DESIGN.md palette. */
-  --background: #FAF9F6;
-  --foreground: #1B1B1B;
-  --card: #FFFFFF;
-  --card-foreground: #1B1B1B;
-  --popover: #FFFFFF;
-  --popover-foreground: #1B1B1B;
-  --primary: #E87535;
-  --primary-foreground: #FFFFFF;
-  --secondary: #1B1B1B;
-  --secondary-foreground: #FFFFFF;
-  --muted: #F0EDE8;
-  --muted-foreground: #6E665E;
-  --accent: #FFF1E6;
-  --accent-foreground: #1B1B1B;
-  --destructive: #B9382B;
-  --border: #EAE7E2;
-  --input: #EAE7E2;
-  --ring: #E87535;
-  --radius: 0.625rem;
+  /* Brand ink/paper colours (light). The editorial dark scope overrides them below. */
+  --brand-offwhite: #faf8f5;
+  --brand-cream: #f3efea;
+  --brand-charcoal: #1a1918;
+  --brand-slate: #2c2a29;
+  --brand-muted: #706c68;
+  --brand-border: #e5dfd7;
+  color-scheme: light;
+
+  /* Tripz workspace: quiet map-paper ground, ink chrome and one route-blue data hue. */
+  --background: oklch(0.965 0.008 248);
+  --foreground: oklch(0.19 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.04 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.04 265);
+  --surface-2: oklch(0.949 0.01 248);
+  --surface-3: oklch(0.929 0.014 248);
+
+  /* Controls remain ink; route blue is reserved for map/data emphasis. */
+  --primary: oklch(0.23 0.025 255);
+  --primary-foreground: oklch(1 0 0);
+  --primary-soft: oklch(0.925 0.009 248);
+  --primary-soft-foreground: oklch(0.23 0.025 255);
+  --primary-ink: oklch(0.23 0.025 255);
+
+  /* Brand accent mirrors the primary so legacy `brand-*` utilities stay on palette. */
+  --brand: oklch(0.52 0.145 245);
+  --brand-foreground: oklch(1 0 0);
+  --brand-ink: oklch(0.45 0.13 245);
+  --brand-soft: oklch(0.945 0.02 245);
+
+  /* Secondary accent: emerald (live road mode, partner shell, success). */
+  --teal: oklch(0.596 0.145 163);
+  --teal-foreground: oklch(1 0 0);
+  --teal-soft: oklch(0.979 0.021 166);
+
+  --secondary: oklch(0.968 0.007 248);
+  --secondary-foreground: oklch(0.372 0.044 257);
+  --muted: oklch(0.968 0.007 248);
+  --muted-foreground: oklch(0.554 0.041 257);
+  --accent: oklch(0.977 0.013 237);
+  --accent-foreground: oklch(0.5 0.134 243);
+
+  /* Status */
+  --destructive: oklch(0.586 0.253 18);
+  --success: oklch(0.596 0.145 163);
+  --success-soft: oklch(0.979 0.021 166);
+  --warning: oklch(0.666 0.179 58);
+  --warning-soft: oklch(0.987 0.022 96);
+  --info: oklch(0.588 0.158 242);
+  --info-soft: oklch(0.977 0.013 237);
+
+  --border: oklch(0.929 0.013 256);
+  --input: oklch(0.929 0.013 256);
+  --ring: oklch(0.746 0.16 233);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.208 0.04 265);
+  --sidebar-primary: oklch(0.588 0.158 242);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.977 0.013 237);
+  --sidebar-accent-foreground: oklch(0.5 0.134 243);
+  --sidebar-border: oklch(0.929 0.013 256);
+  --sidebar-ring: oklch(0.746 0.16 233);
+
+  --chart-1: oklch(0.685 0.169 237);
+  --chart-2: oklch(0.696 0.17 162);
+  --chart-3: oklch(0.769 0.188 70);
+  --chart-4: oklch(0.714 0.143 215);
+  --chart-5: oklch(0.645 0.246 16);
+
+  /* Shape and depth */
+  --radius: 0.5rem;
+  --shadow-card: none;
+  --shadow-float: 0 12px 30px oklch(0.208 0.04 265 / 0.16);
+  --overlay: oklch(0.208 0.04 265 / 0.5);
+
+  /* Fluid layout scale (all responsive sizing derives from these) */
+  --nav-h: clamp(3.5rem, 3.1rem + 1vw, 4rem);
+  --space-page: clamp(1rem, 0.4rem + 2.4vw, 2.75rem);
+  --space-section: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
+  --content-max: max(100rem, 94vw); /* app pages: never narrower than before, and on big screens they fill the column */
+  --page-max: max(80rem, 88vw); /* landing, Explore/Feed for visitors: 80rem on laptops, then ~88% of the screen */
+  --sidebar-w: 4.5rem;
 }
 
-@theme {
-  --color-primary: #E87535;
-  --color-primary-hover: #C95C24;
-  --color-primary-strong: #B84E1B; /* 5.1:1 with white text */
-  --color-secondary: #1B1B1B;
-  --color-accent: #FFF1E6;
-  --color-accent-sub: #F8DDC9;
-  --color-success: #46705A;
-  --color-warning: #A35E00;
-  --color-danger: #B9382B;
-  --color-info: #0369A1;
-  --color-background: #FAF9F6;
-  --color-background-warm: #FFF1E6;
-  --color-surface: #FFFFFF;
-  --color-surface-tint: #F8E6D8;
-  --color-text-main: #1B1B1B;
-  --color-text-sub: #6E665E;
-  --color-border-main: #EAE7E2;
-  --color-border-light: #F0EDE8;
-  /* Legacy brand-* names now alias the canonical tokens above. */
-  --color-brand-orange: var(--color-primary);
-  --color-brand-orange-hover: var(--color-primary-hover);
-  --color-brand-orange-light: rgba(232, 117, 53, 0.08);
-  --color-brand-offwhite: var(--color-background);
-  --color-brand-cream: var(--color-border-light);
-  --color-brand-charcoal: var(--color-text-main);
-  --color-brand-slate: #2C2A29;
-  --color-brand-muted: var(--color-text-sub);
-  --color-brand-border: var(--color-border-main);
-  --font-serif: var(--font-playfair-loaded), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-be-vietnam-pro), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+.dark {
+  color-scheme: dark;
 
-  /* Cấu trúc font hiện đại */
-  --text-display: clamp(2.5rem, 6vw, 4.5rem);
-  --text-display--line-height: 1.05;
-  --text-display--font-weight: 800;
-  --text-display--letter-spacing: -0.02em;
+  --background: oklch(0.17 0.03 265);
+  --foreground: oklch(0.968 0.007 248);
+  --card: oklch(0.21 0.034 265);
+  --card-foreground: oklch(0.968 0.007 248);
+  --popover: oklch(0.23 0.036 265);
+  --popover-foreground: oklch(0.968 0.007 248);
+  --surface-2: oklch(0.24 0.034 265);
+  --surface-3: oklch(0.28 0.036 265);
 
-  --text-h1: clamp(2rem, 4vw, 3.25rem);
-  --text-h1--line-height: 1.2;
-  --text-h1--font-weight: 800;
-  --text-h1--letter-spacing: -0.02em;
+  --primary: oklch(0.685 0.169 237);
+  --primary-foreground: oklch(0.17 0.03 265);
+  --primary-soft: oklch(0.29 0.05 245);
+  --primary-soft-foreground: oklch(0.88 0.06 237);
+  --primary-ink: oklch(0.8 0.1 237);
 
-  --text-h2: clamp(1.5rem, 3vw, 2.25rem);
-  --text-h2--line-height: 1.3;
-  --text-h2--font-weight: 800;
+  --brand: oklch(0.685 0.169 237);
+  --brand-foreground: oklch(0.17 0.03 265);
+  --brand-ink: oklch(0.8 0.1 237);
+  --brand-soft: oklch(0.29 0.05 245);
 
-  --text-h3: clamp(1.25rem, 2vw, 1.5rem);
-  --text-h3--line-height: 1.4;
-  --text-h3--font-weight: 700;
+  --teal: oklch(0.696 0.17 162);
+  --teal-foreground: oklch(0.17 0.03 265);
+  --teal-soft: oklch(0.27 0.045 165);
 
-  --shadow-card: 0 1px 2px rgba(56, 42, 29, 0.04), 0 8px 22px -16px rgba(56, 42, 29, 0.18);
-  --shadow-card-hover: 0 12px 28px -17px rgba(56, 42, 29, 0.26);
-  --shadow-float: 0 16px 34px -19px rgba(56, 42, 29, 0.28);
+  --secondary: oklch(0.26 0.034 265);
+  --secondary-foreground: oklch(0.94 0.01 250);
+  --muted: oklch(0.26 0.034 265);
+  --muted-foreground: oklch(0.72 0.03 255);
+  --accent: oklch(0.29 0.05 245);
+  --accent-foreground: oklch(0.88 0.06 237);
 
-  --radius-chip: 9999px;
-  --radius-card: 0.875rem;
-  --radius-panel: 1rem;
-}
+  --destructive: oklch(0.68 0.2 18);
+  --success: oklch(0.72 0.15 162);
+  --success-soft: oklch(0.27 0.045 165);
+  --warning: oklch(0.8 0.15 75);
+  --warning-soft: oklch(0.3 0.05 80);
+  --info: oklch(0.74 0.12 237);
+  --info-soft: oklch(0.29 0.05 245);
 
-@layer utilities {
-  .smooth-transition {
-    @apply transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)];
-  }
-  .glass-dark {
-    @apply bg-gray-900/80 backdrop-blur-xl border border-gray-700/50;
-  }
-}
+  --border: oklch(0.3 0.034 265);
+  --input: oklch(0.33 0.036 265);
+  --ring: oklch(0.7 0.14 235);
 
-body {
-  min-height: 100vh;
-  background: var(--color-background);
-  color: var(--color-text-main);
-  font-family: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
-}
+  --sidebar: oklch(0.21 0.034 265);
+  --sidebar-foreground: oklch(0.968 0.007 248);
+  --sidebar-primary: oklch(0.685 0.169 237);
+  --sidebar-primary-foreground: oklch(0.17 0.03 265);
+  --sidebar-accent: oklch(0.29 0.05 245);
+  --sidebar-accent-foreground: oklch(0.88 0.06 237);
+  --sidebar-border: oklch(0.3 0.034 265);
+  --sidebar-ring: oklch(0.7 0.14 235);
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-be-vietnam-pro), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-}
-
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 3px;
-}
-
-.skip-link {
-  position: fixed;
-  left: 1rem;
-  top: 1rem;
-  z-index: 9999;
-  transform: translateY(-200%);
-  border-radius: 0.5rem;
-  background: white;
-  padding: 0.75rem 1rem;
-  color: var(--color-text-main);
-  font-weight: 700;
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-@layer components {
-  .field {
-    width: 100%;
-    border: 1px solid var(--color-border-main);
-    border-radius: 0.875rem;
-    background: var(--color-surface);
-    padding: 0.8125rem 0.875rem;
-    font-weight: 400;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
-  }
-  
-  .field:focus {
-    border-color: var(--color-primary);
-    outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
-    outline-offset: 1px;
-  }
-  
-}
-
-/* Typography styles based on the token sheet */
-.text-display {
-  font-size: 64px;
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.text-h1 {
-  font-size: 36px;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
-.text-h2 {
-  font-size: 28px;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.text-h3 {
-  font-size: 22px;
-  line-height: 1.35;
-  font-weight: 700;
-}
-
-.text-body {
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 400;
-}
-
-.text-caption {
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 500;
-}
-
-/* Custom panels and animations */
-.glass-panel { background: rgba(255, 255, 255, 0.94); border: 1px solid var(--color-border-light); box-shadow: var(--shadow-float); }
-.smooth-transition { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
-.page-shell { width: min(100% - 2rem, 76rem); margin-inline: auto; }
-.page-section { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
-.surface-card { border: 1px solid var(--color-border-main); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); }
-.map-overlay { border: 1px solid var(--color-border-main); border-radius: 0.875rem; background: rgba(255, 255, 255, 0.96); box-shadow: var(--shadow-float); }
-.focus-ring:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
-
-/* Custom Web Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-border-main);
-  border-radius: 99px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
+  --shadow-card: 0 8px 30px oklch(0 0 0 / 0.35);
+  --shadow-float: 0 14px 40px oklch(0 0 0 / 0.6);
+  --overlay: oklch(0.08 0.02 265 / 0.65);
 }
 
 @theme inline {
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  --font-sans: var(--font-sans-loaded, "Segoe UI"), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-loaded, Georgia), ui-serif, serif;
+  --color-brand-orange: #e87535;
+  --color-brand-orange-hover: #d66324;
+  --color-brand-offwhite: var(--brand-offwhite);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-charcoal: var(--brand-charcoal);
+  --color-brand-slate: var(--brand-slate);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
+
+  --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-teal-soft: var(--teal-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 14px);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --spacing-nav: var(--nav-h);
+  --spacing-page: var(--space-page);
+  --spacing-section: var(--space-section);
+  --container-content: var(--content-max);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
   }
-  body {
-    @apply bg-background text-foreground;
+
+  /* Everything is sized in rem, so scaling the root makes the whole UI grow with the screen instead of staying laptop-sized. */
+  @media (min-width: 1800px) {
+    html { font-size: 112.5%; }
   }
+  @media (min-width: 2400px) {
+    html { font-size: 125%; }
+  }
+  @media (min-width: 3200px) {
+    html { font-size: 150%; }
+  }
+
   html {
-    @apply font-sans;
+    scrollbar-gutter: stable; /* a scrollbar appearing never shifts the layout sideways */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
+
+  /* Radix locks page scroll while a select, dialog or sheet is open and adds the scrollbar's width back as margin.
+     The gutter above already keeps that space, so the extra margin only pushes the page sideways. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  .right-scroll-bar-position {
+    right: 0 !important;
+  }
+  .width-before-scroll-bar {
+    margin-right: 0 !important;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    overflow-x: clip; /* the page never scrolls sideways */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img,
+  video,
+  svg,
+  canvas {
+    max-width: 100%;
+  }
+
+  /* Form controls stay legible on phones and never trigger iOS zoom. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+
+  @media (min-width: 40rem) {
+    input,
+    select,
+    textarea {
+      font-size: inherit;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---- Layout primitives (fluid, no fixed sizes) ---------------------------------- */
+
+/* Centered page column with fluid gutters. */
+@utility page-container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--space-page);
+}
+
+/* Vertical rhythm for stacked page sections. */
+@utility page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+/* Elevated card surface used across the app. */
+@utility surface {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+@utility surface-muted {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* Horizontal scroller for wide tables and chip rows (keeps the page itself static). */
+@utility scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Auto-fitting card grid: as many columns as fit, never fewer than the min. */
+@utility auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
+}
+
+/* Fluid heading scale. */
+@utility text-display {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+@utility text-title {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+}
+
+/* Respect device notches / home indicators. */
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Leaflet containers fill whatever box the layout gives them. */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: var(--surface-2);
+}
+
+/* Small uppercase label used above numbers and in cards. */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ---- Airy Breeze surfaces (from the UI/UX workbench) ----------------------------- */
+
+/* Compatibility surface for legacy feature components. It is opaque by design. */
+@utility glass {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* A map-paper canvas keeps focus on the route and the work, not the chrome. */
+@utility app-ambient {
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+}
+@utility app-ambient-blobs {
+  display: none;
+}
+
+/* Form field in the workbench style: muted fill that turns white with a sky border on focus. */
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--input);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  outline: none;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+  &:focus-visible {
+    background: var(--card);
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 45%, transparent);
+  }
+}
+
+/* Numbered stop pin used on the route map. */
+.route-marker {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.3);
+}
+
+/* ---- Editorial landing (home route only) -------------------------------------------
+ * Warm paper, charcoal ink and Tripz orange, re-pointing the same tokens so shared
+ * components (Button, Input, glass) follow. The workspace keeps Airy Breeze. */
+.editorial {
+  --background: #faf8f5;
+  --foreground: #1a1918;
+  --card: #ffffff;
+  --card-foreground: #1a1918;
+  --primary: oklch(0.56 0.14 48);
+  --primary-foreground: #ffffff;
+  --primary-soft: oklch(0.95 0.03 62);
+  --primary-soft-foreground: oklch(0.42 0.11 48);
+  --primary-ink: oklch(0.45 0.12 48);
+  --secondary: #f3efea;
+  --secondary-foreground: #2c2a29;
+  --muted: #f3efea;
+  --muted-foreground: #6b6762;
+  --border: #e5dfd7;
+  --input: #e5dfd7;
+  --ring: oklch(0.7 0.15 50);
+  --radius: 0.75rem;
+  --font-serif: var(--font-serif-loaded, Georgia), ui-serif, serif;
+}
+.dark .editorial {
+  /* brand-* utilities read these, so text-brand-charcoal etc. flip with the theme instead of staying light-mode colours */
+  --brand-offwhite: #141312;
+  --brand-cream: #1d1b1a;
+  --brand-charcoal: #f3efea;
+  --brand-slate: #d9d3cc;
+  --brand-muted: #a8a29c;
+  --brand-border: #36322e;
+  --background: #141312;
+  --foreground: #f3efea;
+  --card: #1d1b1a;
+  --card-foreground: #f3efea;
+  --primary: oklch(0.7 0.15 50);
+  --primary-foreground: #1a1918;
+  --primary-soft: oklch(0.3 0.05 50);
+  --primary-soft-foreground: oklch(0.88 0.07 60);
+  --primary-ink: oklch(0.82 0.1 58);
+  --secondary: #26231f;
+  --secondary-foreground: #f3efea;
+  --muted: #26231f;
+  --muted-foreground: #a8a29c;
+  --border: #36322e;
+  --input: #36322e;
+}
+.editorial {
+  font-family: var(--font-inter-loaded, var(--font-sans));
+}
+.editorial :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  letter-spacing: 0; /* any tracking splits Vietnamese combining marks */
+}
+/* Inside the app the same look carries through shared components: pill buttons, softer cards, serif titles. */
+.editorial [data-slot="button"]:not([data-size^="icon"]) { border-radius: 9999px; font-weight: 600; }
+.editorial :is(.glass, .surface) { border-radius: var(--radius-2xl); }
+.editorial .text-title { font-weight: 400; letter-spacing: 0; }
+.editorial .kicker {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary-ink);
+}
+.editorial .zoom img {
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.editorial .zoom:hover img {
+  transform: scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial .zoom img { transition: none; }
+  .editorial .zoom:hover img { transform: none; }
+}
+
+/* Landing mock: first letter of a paragraph and film grain, as in the supplied design. */
+.editorial .dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.8rem;
+  float: left;
+  line-height: 0.8;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  color: var(--color-brand-orange);
+  font-weight: 600;
+}
+.editorial .bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
 }

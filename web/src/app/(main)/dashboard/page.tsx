@@ -1,5 +1,7 @@
-import TripListView from "@/features/trip-planning/components/TripListView";
+import DashboardView from "@/features/trip-planning/components/DashboardView";
+
+export const metadata = { title: "Tổng quan" };
 
 export default function DashboardPage() {
-  return <TripListView />;
+  return <DashboardView />;
 }

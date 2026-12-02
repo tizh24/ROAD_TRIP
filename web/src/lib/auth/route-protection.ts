@@ -1,4 +1,4 @@
-const protectedPath = /^\/(?:dashboard|trips|trip-invitations|planner|road|memory|feed|partner|admin|travel-book|payment)(?:\/|$)/;
+const protectedPath = /^\/(?:dashboard|trips|trip-invitations|planner|road|memory|partner|admin|travel-book|payment)(?:\/|$)/;
 const privateProfilePath = /^\/profile(?:$|\/(?:settings|collections|billing)(?:\/|$))/;
 
 type CookieWithName = { name: string };
@@ -38,4 +38,12 @@ export function buildLoginUrl(requestUrl: URL, sessionExpired: boolean) {
   }
 
   return loginUrl;
+}
+
+/** Where each platform role lands after signing in (and from the landing page's account link). */
+export function homePathForRole(role: string | undefined | null) {
+  if (role === "ADMIN") return "/admin";
+  if (role === "PARTNER") return "/partner";
+  if (role === "MODERATOR") return "/admin/moderation";
+  return "/dashboard";
 }

@@ -1,24 +1,25 @@
-import {
-  Destinations,
-  Hero,
-  PlanSteps,
-  ValueList,
-} from "@/features/community/components/landing/LandingSections";
-import NewsletterPanel from "@/features/community/components/landing/NewsletterPanel";
-import { gatewayPublic } from "@/lib/api/gateway-server";
-import type { PublicTrip } from "@/features/trip-planning/api/public-trips";
+import Closing from "@/features/community/components/landing/Closing";
+import Destinations from "@/features/community/components/landing/Destinations";
+import Experience from "@/features/community/components/landing/Experience";
+import Hero from "@/features/community/components/landing/Hero";
+import Philosophy from "@/features/community/components/landing/Philosophy";
+import Testimonials from "@/features/community/components/landing/Testimonials";
+import { showSampleContent } from "@/lib/sample-content";
 
-export default async function HomePage() {
-  const result = await gatewayPublic<PublicTrip[]>("/public/trips");
-  const liveTrip = Array.isArray(result.data) ? result.data[0] : undefined;
-
+// Invented stats, quotes and people (Philosophy numbers, Testimonials) render only while showSampleContent is on.
+// Layout follows the supplied editorial design. Content is hardcoded on purpose; the places to
+// replace are marked `TODO(hardcode)` in features/community/components/landing/editorial-content.ts.
+// PlannerDemo, FeaturesPinned, HowItWorks and PublicAgenda (live /public/trips) are no longer
+// rendered here but still exist if you want to bring them back.
+export default function HomePage() {
   return (
     <>
       <Hero />
-      <ValueList />
+      <Philosophy />
       <Destinations />
-      <PlanSteps liveTrip={liveTrip} />
-      <NewsletterPanel />
+      <Experience />
+      {showSampleContent && <Testimonials />}
+      <Closing />
     </>
   );
 }

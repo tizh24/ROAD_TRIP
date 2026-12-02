@@ -1,44 +1,39 @@
-import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Inter, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import LoginAnalyticsMarker from "@/lib/analytics/LoginAnalyticsMarker";
 import { Toaster } from "@/components/ui/sonner";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-be-vietnam-pro-loaded",
-  display: "swap",
-});
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-inter-loaded",
-  display: "swap",
-});
-const playfair = Playfair_Display({
-  subsets: ["latin", "vietnamese"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair-loaded",
-  display: "swap",
-});
+import FieldValidation from "@/components/ui/FieldValidation";
 
 export const metadata: Metadata = {
-  title: "Road Trip Planner - Bản Đồ Phượt Việt Nam",
+  title: { default: "Tripz - Lên lịch cả chuyến đi trên một tấm bản đồ", template: "%s · Tripz" },
   description: "Lên kế hoạch, bám sát lộ trình, lưu giữ kỷ niệm và quyết toán chi phí cho các chuyến đi phượt.",
 };
 
+// Every screen size renders from the device width; nothing assumes a laptop viewport.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
+};
+
+// Runs before paint so the saved (or system) theme never flashes.
+const themeScript = `try{var t=localStorage.getItem("tripz-theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="vi"
-      className={`h-full antialiased ${beVietnamPro.variable} ${inter.variable} ${playfair.variable}`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-text-main">
+    <html lang="vi" suppressHydrationWarning className="antialiased">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-dvh flex flex-col bg-background text-foreground">
         <LoginAnalyticsMarker />
-        <div className="w-full flex-1 flex flex-col min-h-screen relative overflow-x-hidden">
-          {children}
-        </div>
+        <div className="relative flex min-h-dvh w-full flex-1 flex-col">{children}</div>
         <Toaster />
+        <FieldValidation />
       </body>
     </html>
   );

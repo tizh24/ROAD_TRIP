@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertCircle, Inbox, LockKeyhole, RefreshCw } from "lucide-react";
+import { CloudOff, Inbox, LockKeyhole, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import CTAButton from "./CTAButton";
+import { Button } from "./button";
+import { friendly } from "@/lib/notify";
 
 type FeedbackKind = "empty" | "error" | "permission";
 type FeedbackStateProps = {
@@ -14,26 +15,27 @@ type FeedbackStateProps = {
   children?: ReactNode;
 };
 
-const icons = { empty: Inbox, error: AlertCircle, permission: LockKeyhole };
-const iconStyles = {
-  empty: "bg-accent/20 text-warning",
-  error: "bg-danger/10 text-danger",
-  permission: "bg-secondary/10 text-secondary",
-};
+const icons = { empty: Inbox, error: CloudOff, permission: LockKeyhole };
 
+/** Empty, error and permission states keep their frame: a calm paper block. Errors are never red and never show raw messages. */
 export default function FeedbackState({ kind, title, description, actionLabel, onAction, children }: FeedbackStateProps) {
   const Icon = icons[kind];
   return (
-    <section className="surface-card flex min-h-64 flex-col items-center justify-center px-6 py-10 text-center" role={kind === "error" ? "alert" : undefined}>
-      <span className={"flex h-12 w-12 items-center justify-center rounded-2xl " + iconStyles[kind]} aria-hidden="true"><Icon size={24} /></span>
-      <h2 className="mt-5 text-h3 text-text-main">{title}</h2>
-      <p className="mt-2 max-w-md text-sm leading-6 text-text-sub">{description}</p>
+    <section
+      className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-card px-6 py-10 text-center"
+      role={kind === "error" ? "status" : undefined}
+    >
+      <span className="grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground">
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <h2 className="mt-4 font-serif text-xl text-foreground">{title}</h2>
+      <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{kind === "error" ? friendly(description, "Kết nối đang gián đoạn. Dữ liệu của bạn vẫn an toàn, hãy thử tải lại.") : description}</p>
       {children ? <div className="mt-5">{children}</div> : null}
       {actionLabel && onAction ? (
-        <CTAButton className="mt-6" variant={kind === "error" ? "secondary" : "primary"} onClick={onAction}>
-          {kind === "error" ? <RefreshCw size={16} aria-hidden="true" /> : null}
+        <Button className="mt-6 min-h-11" variant={kind === "error" ? "outline" : "default"} onClick={onAction}>
+          {kind === "error" ? <RefreshCw aria-hidden="true" /> : null}
           {actionLabel}
-        </CTAButton>
+        </Button>
       ) : null}
     </section>
   );
