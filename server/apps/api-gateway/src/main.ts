@@ -20,6 +20,7 @@ async function bootstrap() {
     bufferLogs: true,
   });
   app.enableShutdownHooks();
+  if (config.TRUST_PROXY_HOPS > 0) app.set('trust proxy', config.TRUST_PROXY_HOPS);
   app.useLogger(logger);
   configureGatewaySecurity(app, config);
   app.use(logGatewayRequest(logger));

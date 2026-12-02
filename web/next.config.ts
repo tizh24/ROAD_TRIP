@@ -13,6 +13,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // Hosted on Vercel, the gateway lives on another domain. Proxying /api/v1 keeps browser calls same-origin,
+  // so the session cookies set by server actions reach the gateway. Unset locally and in Docker.
+  rewrites: async () => (process.env.GATEWAY_PROXY_URL
+    ? [{ source: "/api/v1/:path*", destination: `${process.env.GATEWAY_PROXY_URL}/api/v1/:path*` }]
+    : []),
   // Required by forbidden(): non-admin visitors to /admin receive a real 403 page.
   experimental: { authInterrupts: true },
   // Docker copies `.next/standalone`; Vercel supplies its own output handling.

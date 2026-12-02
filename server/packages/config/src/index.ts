@@ -76,6 +76,8 @@ const gatewayConfigBase = z.object({
   ...redisShape,
   ...redisRateLimitShape,
   PORT: positiveInteger.default(4100),
+  // Reverse proxies in front of the gateway whose X-Forwarded-For is trusted for client IPs (0 = none).
+  TRUST_PROXY_HOPS: nonNegativeInteger.default(0),
   CORE_TRIP_SERVICE_URL: url,
   GEO_LOCATION_SERVICE_URL: url,
   INTERNAL_SERVICE_TOKEN: z.string().min(32),

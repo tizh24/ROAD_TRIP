@@ -1,0 +1,42 @@
+# Overlay for the Oracle Cloud VM. Run from server/infrastructure:
+#   docker compose -f docker-compose.yml -f oracle/docker-compose.oracle.yml \
+#     --env-file oracle/.env.oracle up -d --build \
+#     redis core-trip-service geo-location-service notification-worker api-gateway caddy
+# The web app stays on Vercel, so the `web` service is deliberately not started.
+services:
+  core-trip-service:
+    environment:
+      LOG_LEVEL: info
+  geo-location-service:
+    environment:
+      LOG_LEVEL: info
+  notification-worker:
+    environment:
+      LOG_LEVEL: info
+  api-gateway:
+    environment:
+      LOG_LEVEL: info
+      # Browser -> Vercel -> Caddy -> gateway: trust both proxies to find the real client IP.
+      TRUST_PROXY_HOPS: 2
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      GATEWAY_DOMAIN: ${GATEWAY_DOMAIN:?Set GATEWAY_DOMAIN in oracle/.env.oracle}
+    volumes:
+      - ./oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - roadtrip_internal
+
+volumes:
+  caddy_data:
+  caddy_config:
