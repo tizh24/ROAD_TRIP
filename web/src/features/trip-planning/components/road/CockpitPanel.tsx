@@ -20,7 +20,7 @@ export default function CockpitPanel({
   return (
     <section aria-labelledby="location-sharing-title" className="glass space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="location-sharing-title" className="text-xs font-bold tracking-wider uppercase">
+        <h2 id="location-sharing-title" className="text-sm font-semibold">
           Chia sẻ vị trí với đoàn
         </h2>
         <Button type="button" size="sm" variant={sharing ? "default" : "secondary"} aria-pressed={sharing} onClick={onToggleSharing}>

@@ -23,7 +23,7 @@ export default function WorldClock() {
   return (
     <section className="glass space-y-3.5 p-5" aria-label="Giờ các nơi">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-xs font-bold tracking-wider text-foreground/80 uppercase">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           Giờ các nơi
         </h2>

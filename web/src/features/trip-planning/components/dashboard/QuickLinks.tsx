@@ -12,7 +12,7 @@ export default function QuickLinks() {
   return (
     <section className="glass space-y-3 p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold tracking-wider text-foreground/80 uppercase">Lối tắt nhanh</h2>
+        <h2 className="text-sm font-semibold">Lối tắt nhanh</h2>
         <Layers className="size-4 text-primary" aria-hidden="true" />
       </div>
       <ul className="space-y-2">
@@ -20,7 +20,7 @@ export default function QuickLinks() {
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/60 p-3 text-left transition-all hover:border-primary/40 hover:bg-primary-soft/60"
+              className="flex min-h-12 items-center justify-between gap-2 rounded-md border border-border/70 bg-muted/60 p-3 text-left transition-colors hover:bg-primary-soft"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span className={`grid size-8 shrink-0 place-items-center rounded-lg border ${tone}`}>

@@ -1,5 +1,4 @@
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
 
 export type BudgetTier = "all" | "low" | "medium" | "high";
 
@@ -18,39 +17,47 @@ export function matchesBudget(amount: number, tier: BudgetTier) {
   return true;
 }
 
-/** Header card of /explore: intro, destination search and budget tier pills. */
+/** Editorial header of /explore: kicker, serif title, destination search and budget pills. */
 export default function ExploreFilters({ search, budgetTier, onSearch, onBudgetTier }: { search: string; budgetTier: BudgetTier; onSearch: (value: string) => void; onBudgetTier: (tier: BudgetTier) => void }) {
   return (
-    <header className="glass flex flex-col gap-5 p-5 sm:p-6">
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-primary-ink">Khám phá lịch trình công khai</p>
-        <h1 className="text-title mt-0.5 max-w-3xl text-balance">Chọn một hướng đi để bắt đầu.</h1>
-        <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+    <header className="space-y-10">
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <h1 className="font-serif text-4xl font-normal text-brand-charcoal sm:text-6xl">Chọn một hướng đi<br className="hidden sm:block" /> để bắt đầu.</h1>
+        </div>
+        <p className="max-w-md text-sm leading-relaxed text-brand-muted">
           Những cung đường thực tế do cộng đồng Tripz chia sẻ. Lưu một lộ trình về tài khoản để tùy chỉnh theo nhịp đi của riêng bạn.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-        <div className="min-w-0">
-          <label htmlFor="explore-search" className="mb-1.5 block text-xs font-semibold">
-            Tìm điểm đến hoặc cung đường
-          </label>
-          <div className="relative">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="explore-search" value={search} onChange={(event) => onSearch(event.target.value)} className="field pl-10" placeholder="Hà Giang, biển miền Trung, đèo..." />
-          </div>
+      <div className="flex flex-col gap-4 border-y border-brand-border py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-md">
+          <label htmlFor="explore-search" className="sr-only">Tìm điểm đến hoặc cung đường</label>
+          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-brand-muted" />
+          <input
+            id="explore-search"
+            name="q"
+            type="search"
+            value={search}
+            onChange={(event) => onSearch(event.target.value)}
+            autoComplete="off"
+            placeholder="Hà Giang, biển miền Trung, đèo…"
+            className="h-12 w-full rounded-full border border-brand-border bg-card/70 pl-11 pr-4 text-sm text-brand-charcoal outline-none transition-colors placeholder:text-brand-muted focus:border-brand-orange focus:bg-card focus:ring-2 focus:ring-brand-orange/20"
+          />
         </div>
         <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-xs font-semibold">Ngân sách</legend>
-          <div className="inline-flex flex-wrap gap-1 rounded-xl border bg-muted p-1">
+          <legend className="sr-only">Ngân sách</legend>
+          <div className="flex flex-wrap gap-2">
             {budgetTiers.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={budgetTier === key}
                 onClick={() => onBudgetTier(key)}
-                className={`focus-ring min-h-11 sm:min-h-9 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
-                  budgetTier === key ? "bg-card text-primary-ink shadow-xs" : "text-muted-foreground hover:text-foreground"
+                className={`min-h-11 rounded-full border px-5 text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange ${
+                  budgetTier === key
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-brand-border text-brand-charcoal hover:border-brand-charcoal"
                 }`}
               >
                 {label}

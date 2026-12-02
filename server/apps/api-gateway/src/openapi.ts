@@ -286,6 +286,23 @@ function buildDocument(): OpenAPIObject {
           },
         },
       },
+      '/public/community/posts': {
+        get: {
+          operationId: 'listPublicCommunityPosts',
+          summary: 'List community posts for visitors (read only).',
+          tags: ['Community'],
+          responses: { '200': schemaResponse('ResourceResponse') },
+        },
+      },
+      '/public/community/posts/{postId}/comments': {
+        get: {
+          operationId: 'listPublicCommunityComments',
+          summary: 'List the comments of a community post (read only).',
+          tags: ['Community'],
+          responses: { '200': schemaResponse('ResourceResponse') },
+        },
+        parameters: [pathParameter('postId')],
+      },
       '/public/trips': {
         get: {
           operationId: 'listPublicTrips',

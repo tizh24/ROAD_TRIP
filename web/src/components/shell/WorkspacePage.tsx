@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Page frame for every signed-in screen: a glass header card with one h1 and a short lead, then the content.
+ * Page frame for every signed-in screen: one clear title row and its working content.
  * The shell supplies the sidebar; below lg the frame supplies its own gutters.
  */
 export function WorkspacePage({
@@ -21,9 +21,9 @@ export function WorkspacePage({
 }) {
   return (
     <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
-      <header className="glass flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          {eyebrow && <p className="mb-0.5 text-xs font-semibold text-primary-ink">{eyebrow}</p>}
+          {eyebrow && <p className="mb-0.5 text-sm text-muted-foreground">{eyebrow}</p>}
           <h1 className="text-title">{title}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
         </div>

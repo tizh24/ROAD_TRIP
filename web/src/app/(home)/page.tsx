@@ -1,46 +1,24 @@
 import Closing from "@/features/community/components/landing/Closing";
 import Destinations from "@/features/community/components/landing/Destinations";
-import FeaturesPinned from "@/features/community/components/landing/FeaturesPinned";
+import Experience from "@/features/community/components/landing/Experience";
 import Hero from "@/features/community/components/landing/Hero";
-import HowItWorks from "@/features/community/components/landing/HowItWorks";
-import PlannerDemo from "@/features/community/components/landing/PlannerDemo";
-import PublicAgenda, { type AgendaTrip } from "@/features/community/components/landing/PublicAgenda";
-import { gatewayPublic } from "@/lib/api/gateway-server";
-import type { PublicTrip } from "@/features/trip-planning/api/public-trips";
+import Philosophy from "@/features/community/components/landing/Philosophy";
+import Testimonials from "@/features/community/components/landing/Testimonials";
+import { showSampleContent } from "@/lib/sample-content";
 
-async function latestPublicTrip(): Promise<AgendaTrip | null> {
-  const list = await gatewayPublic<PublicTrip[]>("/public/trips");
-  const latest = Array.isArray(list.data) ? list.data[0] : undefined;
-  if (!latest) return null;
-  const detail = await gatewayPublic<AgendaTrip>(`/public/trips/${encodeURIComponent(latest.id)}`);
-  return detail.data && Array.isArray(detail.data.days) ? detail.data : null;
-}
-
-export default async function HomePage() {
-  const trip = await latestPublicTrip();
-
+// Invented stats, quotes and people (Philosophy numbers, Testimonials) render only while showSampleContent is on.
+// Layout follows the supplied editorial design. Content is hardcoded on purpose; the places to
+// replace are marked `TODO(hardcode)` in features/community/components/landing/editorial-content.ts.
+// PlannerDemo, FeaturesPinned, HowItWorks and PublicAgenda (live /public/trips) are no longer
+// rendered here but still exist if you want to bring them back.
+export default function HomePage() {
   return (
     <>
       <Hero />
-      <section aria-labelledby="demo-title" className="py-24 md:py-36">
-        <div className="mx-auto w-full max-w-[88rem] px-6 md:px-12">
-          <div className="reveal md:ml-[27%] md:max-w-[560px]">
-            <h2 id="demo-title" className="text-[28px] font-medium leading-tight tracking-tight">
-              Lập thử một chuyến đi.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Đổi phương tiện, số ngày hay giờ nghỉ và xem lịch trình cùng thời gian lái thay đổi ngay.
-            </p>
-          </div>
-          <div className="reveal mt-10 md:ml-[27%] md:max-w-[740px]" style={{ "--i": 1 } as React.CSSProperties}>
-            <PlannerDemo />
-          </div>
-        </div>
-      </section>
+      <Philosophy />
       <Destinations />
-      <FeaturesPinned />
-      <HowItWorks />
-      <PublicAgenda trip={trip} />
+      <Experience />
+      {showSampleContent && <Testimonials />}
       <Closing />
     </>
   );

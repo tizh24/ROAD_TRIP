@@ -15,11 +15,12 @@ function gatewayUrl(): string {
   return process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4100";
 }
 
-export async function fetchCommunityPosts(limit = 20, offset = 0): Promise<readonly CommunityPost[]> {
+/** Signed-in readers use the authenticated route (it carries hasLiked/hasSaved); visitors use the read-only public one. */
+export async function fetchCommunityPosts(limit = 20, offset = 0, signedIn = true): Promise<readonly CommunityPost[]> {
   return requestGateway(
     {
       baseUrl: gatewayUrl(),
-      path: `api/v1/community/posts?limit=${limit}&offset=${offset}`,
+      path: `api/v1/${signedIn ? "community" : "public/community"}/posts?limit=${limit}&offset=${offset}`,
     },
     z.array(communityPostSchema),
   );
@@ -75,11 +76,11 @@ export async function togglePostSave(postId: string): Promise<{ saved: boolean }
   );
 }
 
-export async function fetchPostComments(postId: string): Promise<readonly CommunityComment[]> {
+export async function fetchPostComments(postId: string, signedIn = true): Promise<readonly CommunityComment[]> {
   return requestGateway(
     {
       baseUrl: gatewayUrl(),
-      path: `api/v1/community/posts/${postId}/comments`,
+      path: `api/v1/${signedIn ? "community" : "public/community"}/posts/${postId}/comments`,
     },
     z.array(communityCommentSchema),
   );
@@ -132,5 +133,58 @@ export async function submitReport(data: {
       body: data,
     },
     z.object({ id: z.string().uuid(), status: z.string() }),
+  );
+}
+
+export const moderationReportSchema = z.object({
+  id: z.string(),
+  reporter_id: z.string(),
+  target_type: z.string(),
+  target_id: z.string(),
+  reason: z.string(),
+  details: z.string().nullable(),
+  status: z.string(),
+  created_at: z.string(),
+});
+export type ModerationReport = z.infer<typeof moderationReportSchema>;
+
+/** GET /community/moderation/reports (ADMIN or MODERATOR). Newest 50 reports. */
+export async function fetchModerationReports(): Promise<readonly ModerationReport[]> {
+  return requestGateway(
+    { baseUrl: gatewayUrl(), path: "api/v1/community/moderation/reports" },
+    z.array(moderationReportSchema),
+  );
+}
+
+/** PATCH /community/moderation/reports/:id. */
+export async function resolveModerationReport(
+  reportId: string,
+  status: "RESOLVED" | "DISMISSED",
+  notes?: string,
+): Promise<{ id: string; status: string }> {
+  return requestGateway(
+    {
+      baseUrl: gatewayUrl(),
+      path: `api/v1/community/moderation/reports/${encodeURIComponent(reportId)}`,
+      method: "PATCH",
+      body: { status, notes },
+    },
+    z.object({ id: z.string(), status: z.string() }),
+  );
+}
+
+/** PATCH /community/moderation/posts/:id. */
+export async function setPostModerationStatus(
+  postId: string,
+  status: "PUBLISHED" | "HIDDEN" | "FLAGGED" | "DELETED",
+): Promise<unknown> {
+  return requestGateway(
+    {
+      baseUrl: gatewayUrl(),
+      path: `api/v1/community/moderation/posts/${encodeURIComponent(postId)}`,
+      method: "PATCH",
+      body: { status },
+    },
+    z.unknown(),
   );
 }

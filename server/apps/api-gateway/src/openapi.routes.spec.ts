@@ -7,6 +7,7 @@ import { AuthController } from './auth/auth.controller';
 import { ProfileController } from './auth/profile.controller';
 import { createPublicOpenApiDocument } from './openapi';
 import { BillingWebhookController } from './upstream/billing-webhook.controller';
+import { PublicCommunityController } from './upstream/public-community.controller';
 import { PublicTripController } from './upstream/public-trip.controller';
 
 const document = createPublicOpenApiDocument();
@@ -44,6 +45,7 @@ describe('public OpenAPI route coverage', () => {
     ProfileController,
     AdminController,
     PublicTripController,
+    PublicCommunityController,
     BillingWebhookController,
   ];
 

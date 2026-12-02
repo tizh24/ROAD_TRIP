@@ -1,14 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import LoginAnalyticsMarker from "@/lib/analytics/LoginAnalyticsMarker";
 import { Toaster } from "@/components/ui/sonner";
-
-const sans = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-sans-loaded",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { default: "Tripz - Lên lịch cả chuyến đi trên một tấm bản đồ", template: "%s · Tripz" },
@@ -31,7 +24,7 @@ const themeScript = `try{var t=localStorage.getItem("tripz-theme");var d=t?t==="
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`antialiased ${sans.variable}`}>
+    <html lang="vi" suppressHydrationWarning className="antialiased">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

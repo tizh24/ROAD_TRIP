@@ -15,10 +15,8 @@ export function MobileBar({ variant, onOpen }: { variant: ShellVariant; onOpen: 
     <header className="sticky top-0 z-30 border-b bg-background/85 pt-safe backdrop-blur-md lg:hidden">
       <div className="flex h-nav items-center justify-between gap-3 px-[var(--space-page)]">
         <Link href="/" aria-label={`Tripz, ${config.area}`} className="flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className={`grid size-9 place-items-center rounded-xl ${skin.brandChip}`}>
-            <skin.BrandIcon className="size-4" aria-hidden="true" />
-          </span>
-          <span className="text-base font-bold tracking-tight">Tripz</span>
+          <span className={`grid size-9 place-items-center rounded-xl font-serif text-lg font-bold ${skin.brandChip}`}>T</span>
+          <span className="font-serif text-xl font-bold">Tripz<span className="text-primary">.</span></span>
         </Link>
         <Button type="button" variant="outline" size="icon" className="rounded-xl" aria-label="Mở menu điều hướng" onClick={onOpen}>
           <Menu aria-hidden="true" />

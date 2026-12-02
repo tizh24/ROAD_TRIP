@@ -1,6 +1,5 @@
 import Link from "next/link";
 import AuthStage from "@/features/auth/components/AuthStage";
-import { Card } from "@/components/ui/card";
 import ForgotPasswordForm from "./forms/ForgotPasswordForm";
 import ResetPasswordForm from "./forms/ResetPasswordForm";
 import SignUpForm from "./forms/SignUpForm";
@@ -22,7 +21,7 @@ const content = {
   },
 } as const;
 
-const footerLink = "font-medium text-foreground underline-offset-4 hover:underline";
+const footerLink = "font-semibold text-brand-charcoal underline underline-offset-4 hover:text-brand-orange";
 
 /** /signup, /forgot-password and /reset-password: a glass card around the matching form. */
 export default function AccountAccessView({ mode, nextPath }: { mode: AccessMode; nextPath?: string }) {
@@ -31,10 +30,10 @@ export default function AccountAccessView({ mode, nextPath }: { mode: AccessMode
 
   return (
     <AuthStage backHref={mode === "reset-password" ? "/login" : "/"} backLabel={mode === "reset-password" ? "Về đăng nhập" : "Về trang chủ"}>
-      <Card className="w-full max-w-md gap-6 p-[clamp(1.25rem,0.8rem+2vw,2rem)]">
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground">{description}</p>
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <div className="space-y-3">
+          <h1 className="font-serif text-4xl font-normal text-brand-charcoal sm:text-5xl">{title}</h1>
+          <p className="text-sm leading-relaxed text-brand-muted">{description}</p>
         </div>
         {form}
         {mode === "signup" && (
@@ -54,7 +53,7 @@ export default function AccountAccessView({ mode, nextPath }: { mode: AccessMode
             <Link href="/forgot-password" className={footerLink}>Yêu cầu liên kết mới</Link>
           </p>
         )}
-      </Card>
+      </div>
     </AuthStage>
   );
 }

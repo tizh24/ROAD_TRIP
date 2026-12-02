@@ -22,7 +22,7 @@ export default function CheckInList({
   return (
     <section className="glass space-y-3 p-5" aria-labelledby="active-day-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="active-day-heading" className="text-xs font-bold tracking-wider uppercase">
+        <h2 id="active-day-heading" className="text-sm font-semibold">
           Check-in ngày {day.dayIndex}
         </h2>
         <p className="rounded-lg bg-muted px-2.5 py-1 text-[0.6875rem] font-semibold tabular-nums text-muted-foreground">

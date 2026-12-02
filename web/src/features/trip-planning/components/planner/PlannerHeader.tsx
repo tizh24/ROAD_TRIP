@@ -27,7 +27,7 @@ export default function PlannerHeader({
         : "border-warning/30 bg-warning-soft text-warning";
 
   return (
-    <header className="glass flex flex-wrap items-center justify-between gap-4 p-5">
+    <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href="/trips" className="focus-ring rounded font-medium text-muted-foreground hover:text-primary">
@@ -36,8 +36,8 @@ export default function PlannerHeader({
           <span className="text-border" aria-hidden="true">
             /
           </span>
-          <span className={`rounded-lg border px-2 py-0.5 text-[0.6875rem] font-bold uppercase ${roleTone}`}>{roleLabel}</span>
-          <span className="rounded-lg bg-muted px-2 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground">{visibilityLabel}</span>
+          <span className={`rounded-sm border px-2 py-0.5 text-[0.6875rem] font-semibold ${roleTone}`}>{roleLabel}</span>
+          <span className="rounded-sm bg-muted px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">{visibilityLabel}</span>
         </div>
         <h1 className="text-title break-words">{trip.title}</h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -52,13 +52,13 @@ export default function PlannerHeader({
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         {canEdit ? (
-          <Button asChild className="bg-teal text-teal-foreground hover:bg-teal/90">
+          <Button asChild>
             <Link href={`/road/${trip.id}`}>
               <Navigation aria-hidden="true" /> Bắt đầu chuyến đi
             </Link>
           </Button>
         ) : (
-          <span className="inline-flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2 text-xs font-semibold text-warning">
+          <span className="inline-flex items-center gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs font-semibold text-warning">
             <Eye className="size-4" aria-hidden="true" /> Chế độ chỉ xem
           </span>
         )}

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import AuthStage from "@/features/auth/components/AuthStage";
-import { Card } from "@/components/ui/card";
 import LoginForm from "./forms/LoginForm";
 import OAuthButtons from "./shared/OAuthButtons";
 
@@ -19,10 +18,10 @@ interface LoginViewProps {
 export default function LoginView({ authError, nextPath }: LoginViewProps) {
   return (
     <AuthStage>
-      <Card className="w-full max-w-md gap-6 p-[clamp(1.25rem,0.8rem+2vw,2rem)]">
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold">Chào mừng trở lại</h1>
-          <p className="text-sm text-muted-foreground">Chọn cách đăng nhập để truy cập hành trình của bạn</p>
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <div className="space-y-3">
+          <h1 className="font-serif text-4xl font-normal text-brand-charcoal sm:text-5xl">Chào mừng trở lại</h1>
+          <p className="text-sm leading-relaxed text-brand-muted">Chọn cách đăng nhập để truy cập hành trình của bạn.</p>
         </div>
 
         <OAuthButtons />
@@ -32,7 +31,7 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
             <span className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">Hoặc dùng email</span>
+            <span className="bg-background px-3 font-mono tracking-widest text-brand-muted">Hoặc dùng email</span>
           </div>
         </div>
 
@@ -42,12 +41,12 @@ export default function LoginView({ authError, nextPath }: LoginViewProps) {
           Chưa có tài khoản?{" "}
           <Link
             href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-semibold text-brand-charcoal underline underline-offset-4 hover:text-brand-orange"
           >
             Tạo tài khoản
           </Link>
         </p>
-      </Card>
+      </div>
     </AuthStage>
   );
 }

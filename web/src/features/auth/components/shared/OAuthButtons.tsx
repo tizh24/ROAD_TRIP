@@ -50,7 +50,7 @@ export default function OAuthButtons() {
       {oauthProviders.map(({ id, label }) => {
         const Icon = providerIcons[id];
         return (
-          <Button key={id} type="button" variant="outline" className="h-11 w-full justify-start gap-3" onClick={() => startOAuth(id)}>
+          <Button key={id} type="button" variant="outline" className="h-12 w-full justify-start gap-3 border-brand-border px-5 hover:border-brand-charcoal" onClick={() => startOAuth(id)}>
             <Icon />
             Tiếp tục với {label}
           </Button>

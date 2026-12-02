@@ -29,7 +29,7 @@ export default function InviteForm({
         <label className="sr-only" htmlFor="invite-email">
           Email người được mời
         </label>
-        <Input id="invite-email" type="email" required value={email} onChange={(event) => onEmail(event.target.value)} className="min-w-0 sm:flex-1" placeholder="email@example.com" />
+        <Input id="invite-email" type="email" required value={email} onChange={(event) => onEmail(event.target.value)} className="min-w-0 sm:flex-1" placeholder="ban-dong-hanh@roadtrip.vn" />
         <select aria-label="Quyền lời mời" value={permission} onChange={(event) => onPermission(event.target.value as Permission)} className="field sm:w-auto">
           <option value="VIEW">Chỉ xem</option>
           <option value="EDIT">Có thể sửa</option>

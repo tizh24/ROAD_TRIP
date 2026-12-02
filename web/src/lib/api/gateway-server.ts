@@ -89,6 +89,18 @@ export async function gatewayCurrentSession(): Promise<GatewayEnvelope<{
   }
 }
 
+export type Viewer =
+  | { status: "signed-in"; user: { id: string; email?: string; platformRole?: "USER" | "PARTNER" | "MODERATOR" | "ADMIN" } }
+  | { status: "signed-out" };
+
+/** Who is looking at a public page: signed in only when the gateway confirms the session, otherwise a visitor. */
+export async function getViewer(): Promise<Viewer> {
+  const cookieStore = await cookies();
+  if (!cookieStore.has(process.env.NEXT_PUBLIC_AUTH_ACCESS_COOKIE_NAME ?? "rt_access")) return { status: "signed-out" };
+  const session = await gatewayCurrentSession();
+  return session.data ? { status: "signed-in", user: session.data } : { status: "signed-out" };
+}
+
 export async function gatewayProfile(): Promise<GatewayEnvelope<{
   fullName: string;
   email: string;

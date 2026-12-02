@@ -6,6 +6,7 @@ import {
   createGeoLocationUpstream,
 } from './http-upstream.client';
 import { UpstreamController } from './upstream.controller';
+import { PublicCommunityController } from './public-community.controller';
 import { PublicTripController } from './public-trip.controller';
 import { BillingWebhookController } from './billing-webhook.controller';
 import { CORE_TRIP_UPSTREAM, GEO_LOCATION_UPSTREAM } from './upstream.types';
@@ -16,6 +17,7 @@ import { CORE_TRIP_UPSTREAM, GEO_LOCATION_UPSTREAM } from './upstream.types';
     BillingWebhookController,
     UpstreamController,
     PublicTripController,
+    PublicCommunityController,
   ],
   providers: [
     {

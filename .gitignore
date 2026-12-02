@@ -44,3 +44,11 @@ web/.impeccable/
 
 # Local Claude skills
 .claude/skills/
+
+# Browser automation sessions, agent folders and screenshots (may hold cookies/tokens)
+.playwright-mcp/
+.agents/
+**/playwright-report/
+**/.playwright/
+/landing-page.png
+/*.png

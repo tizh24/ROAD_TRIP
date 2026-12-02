@@ -21,7 +21,9 @@ export function useTripList() {
     } catch (error) {
       setState({
         kind: "error",
-        message: error instanceof GatewayApiError ? error.message : "Không thể tải các chuyến đi lúc này.",
+        message: error instanceof GatewayApiError && (error.code === "AUTH_REQUIRED" || error.code === "AUTH_INVALID")
+          ? "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để xem chuyến đi."
+          : "Dịch vụ chuyến đi đang tạm thời không khả dụng. Hãy thử lại sau ít phút.",
       });
     }
   }, []);

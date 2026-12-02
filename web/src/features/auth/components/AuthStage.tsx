@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Compass, Map, Users, Wallet } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import dawn from "@/assets/landing/ma-pi-leng-dawn.webp";
+import { editorialFonts } from "@/lib/editorial-fonts";
 
 interface AuthStageProps {
   children: ReactNode;
@@ -9,70 +12,56 @@ interface AuthStageProps {
 }
 
 const highlights = [
-  { icon: Map, text: "Lên lịch từng ngày trên một tấm bản đồ" },
-  { icon: Users, text: "Cùng đi với bạn đồng hành, sửa chung theo thời gian thực" },
-  { icon: Wallet, text: "Chia chi phí rõ ràng sau mỗi chuyến" },
+  "Lên lịch từng ngày trên một tấm bản đồ",
+  "Cùng đi với bạn đồng hành, sửa chung theo thời gian thực",
+  "Chia chi phí rõ ràng sau mỗi chuyến",
 ];
 
 /**
- * Shared frame for every authentication page.
- * lg and up: a soft brand panel beside the form. Below lg: a single column with a compact brand row.
- * Heights use dvh/min-h so short laptop screens and tall phones both fit without clipping.
+ * Shared frame for every authentication page, in the landing's editorial look.
+ * lg and up: a full-height photograph with the promise on top, beside a paper-coloured form column.
+ * Below lg: the form column alone with a compact wordmark. min-h/dvh keep short laptops and tall phones unclipped.
  */
 export default function AuthStage({ children, backHref = "/", backLabel = "Về trang chủ" }: AuthStageProps) {
   return (
-    <main id="main-content" className="app-ambient grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="app-ambient-blobs" aria-hidden="true" />
-      <aside
-        aria-hidden="true"
-        className="relative hidden overflow-hidden bg-gradient-to-br from-sky-600 via-sky-500 to-cyan-500 p-[clamp(2rem,4vw,4rem)] text-white lg:flex lg:flex-col lg:justify-between"
-      >
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 15% 10%, rgb(255 255 255 / 0.22), transparent 50%), radial-gradient(circle at 90% 95%, rgb(15 23 42 / 0.25), transparent 55%)",
-          }}
-        />
-        <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-white text-sky-600 shadow-sm">
-            <Compass className="size-6" />
-          </span>
-          <span className="text-xl font-bold tracking-tight">Tripz</span>
-        </div>
+    <main id="main-content" className={`editorial ${editorialFonts} bg-grain grid min-h-dvh bg-background text-foreground lg:grid-cols-2`}>
+      <aside className="relative hidden overflow-hidden bg-[#1a1918] text-white lg:flex lg:flex-col lg:justify-between lg:p-[clamp(2rem,4vw,4rem)]">
+        <Image src={dawn} alt="Bình minh trên đèo Mã Pí Lèng, Hà Giang" fill sizes="50vw" className="object-cover" />
+        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25" />
 
-        <div className="relative max-w-lg">
-          <p className="text-display">Cả chuyến đi, trên một tấm bản đồ.</p>
-          <ul className="mt-8 space-y-4">
-            {highlights.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3 text-base text-white/90">
-                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-white/20 text-white backdrop-blur">
-                  <Icon className="size-4" />
-                </span>
+        <Link href="/" className="relative font-serif text-3xl font-bold tracking-tight">
+          Tripz<span className="text-brand-orange">.</span>
+        </Link>
+
+        <div className="relative max-w-xl">
+          <p className="font-serif text-4xl font-normal leading-tight xl:text-5xl">
+            Cả chuyến đi, trên <em className="text-brand-orange">một tấm bản đồ.</em>
+          </p>
+          <ol className="mt-10 space-y-4 border-t border-white/20 pt-6">
+            {highlights.map((text, index) => (
+              <li key={text} className="flex items-baseline gap-4 text-sm text-white/85">
+                <span className="font-mono text-xs text-brand-orange">{String(index + 1).padStart(2, "0")}</span>
                 <span>{text}</span>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
 
-        <p className="relative text-sm text-white/80">Dành cho những người thích đi phượt.</p>
+        <p className="relative font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">Mã Pí Lèng, Hà Giang · Hoach Le Dinh (CC0)</p>
       </aside>
 
-      <section className="relative flex min-w-0 flex-col px-[var(--space-page)] pb-[var(--space-section)] pt-safe">
-        <div className="flex min-h-16 items-center justify-between gap-3">
+      <section className="relative flex min-w-0 flex-col px-[var(--space-page)] pb-[var(--space-section)] pt-safe lg:px-12">
+        <div className="flex min-h-20 items-center justify-between gap-3">
           <Link
             href={backHref}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-border px-4 text-xs font-semibold uppercase tracking-wider text-brand-charcoal transition-colors hover:border-brand-charcoal"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {backLabel}
           </Link>
-          <span className="flex items-center gap-2 font-bold lg:hidden">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Compass className="size-4" aria-hidden="true" />
-            </span>
-            Tripz
-          </span>
+          <Link href="/" className="font-serif text-2xl font-bold tracking-tight lg:hidden">
+            Tripz<span className="text-brand-orange">.</span>
+          </Link>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-6">{children}</div>

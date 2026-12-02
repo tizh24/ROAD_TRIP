@@ -23,30 +23,37 @@
  */
 
 :root {
+  /* Brand ink/paper colours (light). The editorial dark scope overrides them below. */
+  --brand-offwhite: #faf8f5;
+  --brand-cream: #f3efea;
+  --brand-charcoal: #1a1918;
+  --brand-slate: #2c2a29;
+  --brand-muted: #706c68;
+  --brand-border: #e5dfd7;
   color-scheme: light;
 
-  /* Surfaces: airy slate-blue paper, white cards, soft slate hairlines (workbench "Airy Breeze"). */
-  --background: oklch(0.984 0.003 248);
-  --foreground: oklch(0.208 0.04 265);
+  /* Tripz workspace: quiet map-paper ground, ink chrome and one route-blue data hue. */
+  --background: oklch(0.965 0.008 248);
+  --foreground: oklch(0.19 0.025 255);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.208 0.04 265);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.208 0.04 265);
-  --surface-2: oklch(0.984 0.003 248);
-  --surface-3: oklch(0.968 0.007 248);
+  --surface-2: oklch(0.949 0.01 248);
+  --surface-3: oklch(0.929 0.014 248);
 
-  /* Primary actions are sky-600. */
-  --primary: oklch(0.588 0.158 242);
+  /* Controls remain ink; route blue is reserved for map/data emphasis. */
+  --primary: oklch(0.23 0.025 255);
   --primary-foreground: oklch(1 0 0);
-  --primary-soft: oklch(0.977 0.013 237);
-  --primary-soft-foreground: oklch(0.5 0.134 243);
-  --primary-ink: oklch(0.5 0.134 243);
+  --primary-soft: oklch(0.925 0.009 248);
+  --primary-soft-foreground: oklch(0.23 0.025 255);
+  --primary-ink: oklch(0.23 0.025 255);
 
   /* Brand accent mirrors the primary so legacy `brand-*` utilities stay on palette. */
-  --brand: oklch(0.588 0.158 242);
+  --brand: oklch(0.52 0.145 245);
   --brand-foreground: oklch(1 0 0);
-  --brand-ink: oklch(0.5 0.134 243);
-  --brand-soft: oklch(0.977 0.013 237);
+  --brand-ink: oklch(0.45 0.13 245);
+  --brand-soft: oklch(0.945 0.02 245);
 
   /* Secondary accent: emerald (live road mode, partner shell, success). */
   --teal: oklch(0.596 0.145 163);
@@ -89,17 +96,18 @@
   --chart-5: oklch(0.645 0.246 16);
 
   /* Shape and depth */
-  --radius: 1rem;
-  --shadow-card: 0 8px 30px oklch(0.208 0.04 265 / 0.05);
-  --shadow-float: 0 14px 40px oklch(0.208 0.04 265 / 0.18);
+  --radius: 0.5rem;
+  --shadow-card: none;
+  --shadow-float: 0 12px 30px oklch(0.208 0.04 265 / 0.16);
   --overlay: oklch(0.208 0.04 265 / 0.5);
 
   /* Fluid layout scale (all responsive sizing derives from these) */
   --nav-h: clamp(3.5rem, 3.1rem + 1vw, 4rem);
   --space-page: clamp(1rem, 0.4rem + 2.4vw, 2.75rem);
   --space-section: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
-  --content-max: 96rem;
-  --sidebar-w: 16rem;
+  --content-max: max(100rem, 94vw); /* app pages: never narrower than before, and on big screens they fill the column */
+  --page-max: max(80rem, 88vw); /* landing, Explore/Feed for visitors: 80rem on laptops, then ~88% of the screen */
+  --sidebar-w: 4.5rem;
 }
 
 .dark {
@@ -163,7 +171,16 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-sans-loaded), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-loaded, "Segoe UI"), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-loaded, Georgia), ui-serif, serif;
+  --color-brand-orange: #e87535;
+  --color-brand-orange-hover: #d66324;
+  --color-brand-offwhite: var(--brand-offwhite);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-charcoal: var(--brand-charcoal);
+  --color-brand-slate: var(--brand-slate);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -235,6 +252,17 @@
 @layer base {
   * {
     border-color: var(--border);
+  }
+
+  /* Everything is sized in rem, so scaling the root makes the whole UI grow with the screen instead of staying laptop-sized. */
+  @media (min-width: 1800px) {
+    html { font-size: 112.5%; }
+  }
+  @media (min-width: 2400px) {
+    html { font-size: 125%; }
+  }
+  @media (min-width: 3200px) {
+    html { font-size: 150%; }
   }
 
   html {
@@ -313,8 +341,7 @@
   background: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-lg);
 }
 
 @utility surface-muted {
@@ -382,32 +409,21 @@
 
 /* ---- Airy Breeze surfaces (from the UI/UX workbench) ----------------------------- */
 
-/* Frosted white card used for every panel: rounded-2xl, slate hairline, soft blue-grey shadow. */
+/* Compatibility surface for legacy feature components. It is opaque by design. */
 @utility glass {
-  background: color-mix(in oklab, var(--card) 88%, transparent);
-  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(12px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
-/* Sky wash behind the signed-in app, with two soft ambient blobs. */
+/* A map-paper canvas keeps focus on the route and the work, not the chrome. */
 @utility app-ambient {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 70rem 28rem at 50% -6rem, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%),
-    var(--background);
+  background: var(--background);
 }
 @utility app-ambient-blobs {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background:
-    radial-gradient(24rem 24rem at -4rem -4rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
-    radial-gradient(20rem 20rem at calc(100% - 3rem) 4rem, color-mix(in oklab, oklch(0.9 0.06 205) 40%, transparent), transparent 70%);
+  display: none;
 }
 
 /* Form field in the workbench style: muted fill that turns white with a sky border on focus. */
@@ -458,4 +474,95 @@
   font-size: 0.6875rem;
   font-weight: 700;
   box-shadow: 0 2px 6px rgb(15 23 42 / 0.3);
+}
+
+/* ---- Editorial landing (home route only) -------------------------------------------
+ * Warm paper, charcoal ink and Tripz orange, re-pointing the same tokens so shared
+ * components (Button, Input, glass) follow. The workspace keeps Airy Breeze. */
+.editorial {
+  --background: #faf8f5;
+  --foreground: #1a1918;
+  --card: #ffffff;
+  --card-foreground: #1a1918;
+  --primary: oklch(0.56 0.14 48);
+  --primary-foreground: #ffffff;
+  --primary-soft: oklch(0.95 0.03 62);
+  --primary-soft-foreground: oklch(0.42 0.11 48);
+  --primary-ink: oklch(0.45 0.12 48);
+  --secondary: #f3efea;
+  --secondary-foreground: #2c2a29;
+  --muted: #f3efea;
+  --muted-foreground: #6b6762;
+  --border: #e5dfd7;
+  --input: #e5dfd7;
+  --ring: oklch(0.7 0.15 50);
+  --radius: 0.75rem;
+  --font-serif: var(--font-serif-loaded, Georgia), ui-serif, serif;
+}
+.dark .editorial {
+  /* brand-* utilities read these, so text-brand-charcoal etc. flip with the theme instead of staying light-mode colours */
+  --brand-offwhite: #141312;
+  --brand-cream: #1d1b1a;
+  --brand-charcoal: #f3efea;
+  --brand-slate: #d9d3cc;
+  --brand-muted: #a8a29c;
+  --brand-border: #36322e;
+  --background: #141312;
+  --foreground: #f3efea;
+  --card: #1d1b1a;
+  --card-foreground: #f3efea;
+  --primary: oklch(0.7 0.15 50);
+  --primary-foreground: #1a1918;
+  --primary-soft: oklch(0.3 0.05 50);
+  --primary-soft-foreground: oklch(0.88 0.07 60);
+  --primary-ink: oklch(0.82 0.1 58);
+  --secondary: #26231f;
+  --secondary-foreground: #f3efea;
+  --muted: #26231f;
+  --muted-foreground: #a8a29c;
+  --border: #36322e;
+  --input: #36322e;
+}
+.editorial {
+  font-family: var(--font-inter-loaded, var(--font-sans));
+}
+.editorial :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  letter-spacing: 0; /* any tracking splits Vietnamese combining marks */
+}
+/* Inside the app the same look carries through shared components: pill buttons, softer cards, serif titles. */
+.editorial [data-slot="button"]:not([data-size^="icon"]) { border-radius: 9999px; font-weight: 600; }
+.editorial :is(.glass, .surface) { border-radius: var(--radius-2xl); }
+.editorial .text-title { font-weight: 400; letter-spacing: 0; }
+.editorial .kicker {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary-ink);
+}
+.editorial .zoom img {
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.editorial .zoom:hover img {
+  transform: scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial .zoom img { transition: none; }
+  .editorial .zoom:hover img { transform: none; }
+}
+
+/* Landing mock: first letter of a paragraph and film grain, as in the supplied design. */
+.editorial .dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.8rem;
+  float: left;
+  line-height: 0.8;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  color: var(--color-brand-orange);
+  font-weight: 600;
+}
+.editorial .bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
 }

@@ -26,12 +26,12 @@ export default function LoginForm({ nextPath, redirectError }: { nextPath?: stri
       <AuthField id="email" name="email" type="email" label="Email" autoComplete="email" spellCheck={false} required placeholder="tenban@example.com" />
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Mật khẩu</Label>
-          <Link href="/forgot-password" className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <Label htmlFor="password" className="font-mono text-[0.6875rem] font-normal uppercase tracking-widest text-brand-muted">Mật khẩu</Label>
+          <Link href="/forgot-password" className="text-xs font-medium text-brand-muted underline underline-offset-4 hover:text-brand-orange">
             Quên mật khẩu?
           </Link>
         </div>
-        <Input id="password" name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="Nhập mật khẩu" className="field" />
+        <Input id="password" name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="Nhập mật khẩu" className="field h-12 rounded-full border-brand-border bg-card/70 px-5" />
       </div>
       <AuthSubmitButton label="Đăng nhập bằng email" pendingLabel="Đang xác thực…" />
     </form>
