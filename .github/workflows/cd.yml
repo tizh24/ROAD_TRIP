@@ -72,6 +72,14 @@ jobs:
           tags: ${{ env.IMAGE }}:sha-${{ github.sha }}
           provenance: mode=max
           sbom: true
+      - name: Print HIGH/CRITICAL findings (log only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+          ignore-unfixed: true
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
