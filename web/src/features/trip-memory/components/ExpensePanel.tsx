@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { TripExpense } from "@/features/trip-planning/api/trip-model";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 type Category = "FOOD" | "STAY" | "FUEL" | "ACTIVITY" | "OTHER";
 
@@ -17,6 +18,14 @@ const categoryLabels: Record<string, string> = {
 };
 
 /** Expense card: totals, add-expense form (editors only) and the real expense list. */
+const categoryOptions = [
+  { value: "FOOD", label: "Ăn uống (FOOD)" },
+  { value: "STAY", label: "Khách sạn / Homestay (STAY)" },
+  { value: "FUEL", label: "Xăng xe / Vé cầu đường (FUEL)" },
+  { value: "ACTIVITY", label: "Vé tham quan / Trải nghiệm (ACTIVITY)" },
+  { value: "OTHER", label: "Chi phí khác (OTHER)" },
+] as const;
+
 export default function ExpensePanel({
   expenses,
   memberCount,
@@ -75,13 +84,7 @@ export default function ExpensePanel({
         <form onSubmit={(event) => void submit(event)} className="space-y-3 rounded-2xl border border-dashed border-primary/30 bg-card/70 p-4">
           <h3 className="text-xs font-bold text-primary-ink">Ghi nhận khoản chi tiêu mới</h3>
           <Input type="number" min="1000" step="1000" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Số tiền (VND)" aria-label="Số tiền (VND)" className="field" />
-          <select aria-label="Hạng mục chi tiêu" value={category} onChange={(e) => setCategory(e.target.value as Category)} className="field">
-            <option value="FOOD">Ăn uống (FOOD)</option>
-            <option value="STAY">Khách sạn / Homestay (STAY)</option>
-            <option value="FUEL">Xăng xe / Vé cầu đường (FUEL)</option>
-            <option value="ACTIVITY">Vé tham quan / Trải nghiệm (ACTIVITY)</option>
-            <option value="OTHER">Chi phí khác (OTHER)</option>
-          </select>
+          <OptionSelect ariaLabel="Hạng mục chi tiêu" value={category} onChange={setCategory} options={categoryOptions} />
           <Input type="text" required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Nội dung chi tiêu (vd: Ăn trưa Đồng Văn)" aria-label="Nội dung chi tiêu" className="field" />
           <Button type="submit" disabled={adding} className="w-full">
             <Plus aria-hidden="true" />

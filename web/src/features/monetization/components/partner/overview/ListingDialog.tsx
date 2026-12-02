@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PartnerListing } from "@/features/partner/api/partner";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 export type NewListingInput = {
   title: string;
@@ -17,6 +18,14 @@ export type NewListingInput = {
 };
 
 /** "Add a service" dialog. Owns its form state and passes a validated listing to onSubmit. */
+const categoryOptions = [
+  { value: "STAY", label: "Lưu trú (Khách sạn/Homestay)" },
+  { value: "FOOD", label: "Ẩm thực / Nhà hàng" },
+  { value: "EXPERIENCE", label: "Trải nghiệm / Tour phượt" },
+  { value: "TRANSPORT", label: "Thuê xe / Đưa đón" },
+  { value: "EQUIPMENT", label: "Thuê đồ cắm trại / Dã ngoại" },
+] as const;
+
 export default function ListingDialog({ open, onClose, onSubmit }: { open: boolean; onClose: () => void; onSubmit: (input: NewListingInput) => Promise<void> }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -64,13 +73,7 @@ export default function ListingDialog({ open, onClose, onSubmit }: { open: boole
           </div>
           <div>
             <label htmlFor="pl-category" className="block text-xs font-semibold">Phân loại *</label>
-            <select id="pl-category" value={category} onChange={(e) => setCategory(e.target.value as PartnerListing["category"])} className="field mt-1.5">
-              <option value="STAY">Lưu trú (Khách sạn/Homestay)</option>
-              <option value="FOOD">Ẩm thực / Nhà hàng</option>
-              <option value="EXPERIENCE">Trải nghiệm / Tour phượt</option>
-              <option value="TRANSPORT">Thuê xe / Đưa đón</option>
-              <option value="EQUIPMENT">Thuê đồ cắm trại / Dã ngoại</option>
-            </select>
+            <OptionSelect id="pl-category" value={category} onChange={setCategory} options={categoryOptions} className="mt-1.5" />
           </div>
           <div>
             <label htmlFor="pl-desc" className="block text-xs font-semibold">Mô tả chi tiết *</label>

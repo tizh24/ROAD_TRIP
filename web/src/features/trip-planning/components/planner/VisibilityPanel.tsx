@@ -1,5 +1,6 @@
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, Globe2, Link2, Lock, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 type Visibility = "PRIVATE" | "UNLISTED" | "PUBLISHED";
 
@@ -8,6 +9,12 @@ const description: Record<Visibility, string> = {
   UNLISTED: "Chuyến đi không xuất hiện công khai nhưng bất kỳ ai có đường liên kết đều xem được.",
   PRIVATE: "Chuyến đi hoàn toàn riêng tư. Chỉ bạn và thành viên được mời mới có quyền truy cập.",
 };
+
+const visibilityOptions = [
+  { value: "PRIVATE", label: "Riêng tư", icon: <Lock className="size-4" aria-hidden="true" /> },
+  { value: "UNLISTED", label: "Có liên kết", icon: <Link2 className="size-4" aria-hidden="true" /> },
+  { value: "PUBLISHED", label: "Công khai cộng đồng", icon: <Globe2 className="size-4" aria-hidden="true" /> },
+] as const;
 
 /** Owner-only sharing controls: visibility select and copy-link button. */
 export default function VisibilityPanel({
@@ -36,17 +43,14 @@ export default function VisibilityPanel({
           <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">{description[current]}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Chọn chế độ hiển thị"
+          <OptionSelect
+            ariaLabel="Chọn chế độ hiển thị"
             disabled={saving}
             value={current}
-            onChange={(event) => onChange(event.target.value as Visibility)}
-            className="field w-auto min-w-44"
-          >
-            <option value="PRIVATE">Riêng tư</option>
-            <option value="UNLISTED">Có liên kết</option>
-            <option value="PUBLISHED">Công khai cộng đồng</option>
-          </select>
+            onChange={onChange}
+            options={visibilityOptions}
+            className="w-auto min-w-52"
+          />
           {(current === "UNLISTED" || current === "PUBLISHED") && (
             <Button type="button" variant="outline" onClick={onCopy}>
               {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}

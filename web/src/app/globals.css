@@ -272,6 +272,18 @@
     scroll-behavior: smooth;
   }
 
+  /* Radix locks page scroll while a select, dialog or sheet is open and adds the scrollbar's width back as margin.
+     The gutter above already keeps that space, so the extra margin only pushes the page sideways. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  .right-scroll-bar-position {
+    right: 0 !important;
+  }
+  .width-before-scroll-bar {
+    margin-right: 0 !important;
+  }
+
   body {
     min-height: 100dvh;
     background: var(--background);

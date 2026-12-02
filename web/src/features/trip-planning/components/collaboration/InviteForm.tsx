@@ -1,9 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 type Permission = "VIEW" | "EDIT";
 
 /** Email + permission form that creates an invitation, with the resulting share link underneath. */
+const permissionOptions = [
+  { value: "VIEW", label: "Chỉ xem" },
+  { value: "EDIT", label: "Có thể sửa" },
+] as const;
+
 export default function InviteForm({
   email,
   permission,
@@ -30,10 +36,7 @@ export default function InviteForm({
           Email người được mời
         </label>
         <Input id="invite-email" type="email" required value={email} onChange={(event) => onEmail(event.target.value)} className="min-w-0 sm:flex-1" placeholder="ban-dong-hanh@roadtrip.vn" />
-        <select aria-label="Quyền lời mời" value={permission} onChange={(event) => onPermission(event.target.value as Permission)} className="field sm:w-auto">
-          <option value="VIEW">Chỉ xem</option>
-          <option value="EDIT">Có thể sửa</option>
-        </select>
+        <OptionSelect ariaLabel="Quyền lời mời" value={permission} onChange={onPermission} options={permissionOptions} className="sm:w-40" />
         <Button type="submit" disabled={busy} className="min-h-11">
           {inviting ? "Đang mời…" : "Mời"}
         </Button>

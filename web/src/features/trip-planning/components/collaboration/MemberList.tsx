@@ -1,8 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { memberLabel } from "../../api/collaboration-model";
 import type { Member } from "../../api/trip-model";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 /** Members of the trip with a permission select and a remove button for non-owners. */
+const permissionOptions = [
+  { value: "VIEW", label: "Chỉ xem" },
+  { value: "EDIT", label: "Có thể sửa" },
+] as const;
+
 export default function MemberList({
   members,
   pendingUserId,
@@ -24,16 +30,14 @@ export default function MemberList({
             <strong className="min-w-0 font-medium">{label}</strong>
             {member.role === "MEMBER" && (
               <span className="flex gap-2">
-                <select
-                  aria-label={`Quyền của ${label}`}
+                <OptionSelect
+                  ariaLabel={`Quyền của ${label}`}
                   disabled={busy}
                   value={member.permission}
-                  onChange={(event) => onPermission(member.userId, event.target.value as "VIEW" | "EDIT")}
-                  className="field min-h-9 w-auto py-1"
-                >
-                  <option value="VIEW">Chỉ xem</option>
-                  <option value="EDIT">Có thể sửa</option>
-                </select>
+                  onChange={(next) => onPermission(member.userId, next)}
+                  options={permissionOptions}
+                  className="min-h-9 w-36 py-1"
+                />
                 <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={`Gỡ ${label}`} onClick={() => onRemove(member)} className="text-destructive hover:text-destructive">
                   {busy ? "Đang xử lý…" : "Gỡ"}
                 </Button>

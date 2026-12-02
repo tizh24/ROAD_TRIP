@@ -7,11 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import OptionSelect from "@/components/ui/OptionSelect";
 import {
   getAdminUsers,
   updateAdminUserRole,
   type AdminUser,
 } from "@/features/partner/api/partner";
+
+const roleOptions = [
+  { value: "USER", label: "USER (Người dùng thường)" },
+  { value: "PARTNER", label: "PARTNER (Đối tác kinh doanh)" },
+  { value: "MODERATOR", label: "MODERATOR (Kiểm duyệt viên)" },
+  { value: "ADMIN", label: "ADMIN (Quản trị viên toàn quyền)" },
+] as const;
 
 export default function AdminSettingsPanel() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -103,7 +111,7 @@ export default function AdminSettingsPanel() {
           <Button type="button" className="mt-4 min-h-11" onClick={loadUsers}>Thử lại</Button>
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="mt-6 glass border-dashed px-6 py-14 text-center">
+        <div className="mt-6 glass flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
           <p className="text-base font-medium">Không tìm thấy người dùng phù hợp</p>
         </div>
       ) : (
@@ -137,18 +145,14 @@ export default function AdminSettingsPanel() {
                   </td>
                   <td className="px-4 py-3 tabular-nums text-muted-foreground">{new Date(user.createdAt).toLocaleDateString("vi-VN")}</td>
                   <td className="px-4 py-2">
-                    <select
-                      aria-label={`Vai trò của ${user.fullName}`}
+                    <OptionSelect
+                      ariaLabel={`Vai trò của ${user.fullName}`}
                       value={user.role}
                       disabled={updatingId === user.id}
-                      onChange={(e) => handleRoleChange(user.id, e.target.value as AdminUser["role"])}
-                      className="field w-auto min-w-40"
-                    >
-                      <option value="USER">USER (Người dùng thường)</option>
-                      <option value="PARTNER">PARTNER (Đối tác kinh doanh)</option>
-                      <option value="MODERATOR">MODERATOR (Kiểm duyệt viên)</option>
-                      <option value="ADMIN">ADMIN (Quản trị viên toàn quyền)</option>
-                    </select>
+                      onChange={(next) => handleRoleChange(user.id, next)}
+                      options={roleOptions}
+                      className="w-auto min-w-64"
+                    />
                   </td>
                 </tr>
               ))}

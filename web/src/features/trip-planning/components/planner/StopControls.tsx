@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { TripDetail } from "@/features/trip-planning/api/trip-model";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 type Stop = TripDetail["days"][number]["stops"][number];
 
@@ -35,24 +36,15 @@ export default function StopControls({
         <ChevronDown aria-hidden="true" /> Xuống
       </Button>
       {days.length > 1 && (
-        <select
-          aria-label={`Chuyển ${stop.name} sang ngày khác`}
+        <OptionSelect
+          ariaLabel={`Chuyển ${stop.name} sang ngày khác`}
           value=""
           disabled={busy}
-          onChange={(event) => {
-            if (event.target.value) onMove(stop.id, event.target.value);
-          }}
-          className="field min-h-9 w-auto py-1 text-xs"
-        >
-          <option value="">Chuyển sang ngày…</option>
-          {days
-            .filter((day) => day.id !== activeDayId)
-            .map((day) => (
-              <option key={day.id} value={day.id}>
-                Ngày {day.dayIndex} · {day.date}
-              </option>
-            ))}
-        </select>
+          placeholder="Chuyển sang ngày…"
+          onChange={(dayId) => onMove(stop.id, dayId)}
+          options={days.filter((day) => day.id !== activeDayId).map((day) => ({ value: day.id, label: `Ngày ${day.dayIndex} · ${day.date}` }))}
+          className="min-h-9 w-auto py-1 text-xs"
+        />
       )}
       <Button
         type="button"

@@ -4,8 +4,16 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 /** Report dialog for a post or comment. Owns reason, details and the thank-you state. */
+const reasonOptions = [
+  { value: "SPAM", label: "Tin rác / Quảng cáo trái phép" },
+  { value: "INAPPROPRIATE", label: "Nội dung phản cảm / Đồi trụy" },
+  { value: "HARASSMENT", label: "Quấy rối / Xúc phạm người khác" },
+  { value: "OTHER", label: "Lý do khác" },
+] as const;
+
 export default function ReportDialog({
   open,
   onClose,
@@ -55,12 +63,7 @@ export default function ReportDialog({
           <form onSubmit={(event) => void submit(event)} className="mt-2 space-y-4">
             <div>
               <label htmlFor="cf-reason" className="block text-xs font-semibold">Lý do báo cáo</label>
-              <select id="cf-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="field mt-1.5">
-                <option value="SPAM">Tin rác / Quảng cáo trái phép</option>
-                <option value="INAPPROPRIATE">Nội dung phản cảm / Đồi trụy</option>
-                <option value="HARASSMENT">Quấy rối / Xúc phạm người khác</option>
-                <option value="OTHER">Lý do khác</option>
-              </select>
+              <OptionSelect id="cf-reason" value={reason} onChange={setReason} options={reasonOptions} className="mt-1.5" />
             </div>
             <div>
               <label htmlFor="cf-details" className="block text-xs font-semibold">Chi tiết thêm (tuỳ chọn)</label>

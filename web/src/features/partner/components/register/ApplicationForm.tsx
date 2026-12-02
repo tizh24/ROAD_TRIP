@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PartnerApplication } from "@/features/partner/api/partner";
+import OptionSelect from "@/components/ui/OptionSelect";
 
 export type ApplicationInput = {
   businessName: string;
@@ -17,6 +18,15 @@ export type ApplicationInput = {
 };
 
 /** Partner application form. Starts from the previous application (if any) so a rejected one can be edited and resent. */
+const typeOptions = [
+  { value: "HOTEL", label: "Khách sạn / Resort nghỉ dưỡng" },
+  { value: "HOMESTAY", label: "Homestay / Villa cho thuê" },
+  { value: "RESTAURANT", label: "Nhà hàng / Quán ăn đặc sản" },
+  { value: "TOUR_OPERATOR", label: "Công ty du lịch / Hướng dẫn tour trải nghiệm" },
+  { value: "TRANSPORT", label: "Dịch vụ vận chuyển / Thuê xe phượt" },
+  { value: "OTHER", label: "Dịch vụ du lịch khác" },
+] as const;
+
 export default function ApplicationForm({ initial, onSubmit }: { initial: PartnerApplication | null; onSubmit: (input: ApplicationInput) => Promise<void> }) {
   const previous = initial && initial.status !== "NONE" ? initial : null;
   const [businessName, setBusinessName] = useState(previous?.businessName || "");
@@ -60,14 +70,7 @@ export default function ApplicationForm({ initial, onSubmit }: { initial: Partne
 
         <div>
           <label htmlFor="pr-type" className="block text-xs font-semibold">Loại hình dịch vụ kinh doanh *</label>
-          <select id="pr-type" value={businessType} onChange={(e) => setBusinessType(e.target.value)} className="field mt-1.5">
-            <option value="HOTEL">Khách sạn / Resort nghỉ dưỡng</option>
-            <option value="HOMESTAY">Homestay / Villa cho thuê</option>
-            <option value="RESTAURANT">Nhà hàng / Quán ăn đặc sản</option>
-            <option value="TOUR_OPERATOR">Công ty du lịch / Hướng dẫn tour trải nghiệm</option>
-            <option value="TRANSPORT">Dịch vụ vận chuyển / Thuê xe phượt</option>
-            <option value="OTHER">Dịch vụ du lịch khác</option>
-          </select>
+          <OptionSelect id="pr-type" value={businessType} onChange={setBusinessType} options={typeOptions} className="mt-1.5" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
