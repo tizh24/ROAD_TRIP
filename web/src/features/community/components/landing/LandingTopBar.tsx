@@ -14,7 +14,7 @@ const links = [
 ] as const;
 
 /** Fixed header from the design: blurs after 50px of scroll, fullscreen menu below md. */
-export default function LandingTopBar({ signedIn }: { signedIn: boolean }) {
+export default function LandingTopBar({ signedIn, homeHref }: { signedIn: boolean; homeHref?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // Section anchors live on the home page; from any other page they lead back to it.
@@ -22,7 +22,7 @@ export default function LandingTopBar({ signedIn }: { signedIn: boolean }) {
   const anchor = (href: string) =>
     href.startsWith("#") ? (onHome ? href : `/${href}`) : href;
   const account = signedIn
-    ? { href: landingRoutes.dashboard, label: "Chuyến Đi Của Tôi" }
+    ? { href: homeHref ?? landingRoutes.dashboard, label: "Chuyến Đi Của Tôi" }
     : { href: landingRoutes.login, label: "Đăng Nhập" };
 
   useEffect(() => {

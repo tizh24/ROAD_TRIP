@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildLoginUrl,
   getSafeInternalPath,
+  homePathForRole,
   hasGatewayAuthCookie,
   isProtectedRoute,
 } from "./route-protection.ts";
@@ -68,4 +69,12 @@ test("accepts internal return paths and rejects redirect injection", () => {
   assert.equal(getSafeInternalPath("//evil.example/trips"), null);
   assert.equal(getSafeInternalPath("/\\evil.example/trips"), null);
   assert.equal(getSafeInternalPath("/trips\r\nLocation: https://evil.example"), null);
+});
+
+test("each role lands in its own area after sign-in", () => {
+  assert.equal(homePathForRole("ADMIN"), "/admin");
+  assert.equal(homePathForRole("PARTNER"), "/partner");
+  assert.equal(homePathForRole("USER"), "/dashboard");
+  assert.equal(homePathForRole("MODERATOR"), "/dashboard");
+  assert.equal(homePathForRole(undefined), "/dashboard");
 });

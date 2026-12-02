@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getSafeInternalPath } from "@/lib/auth/route-protection";
-import { gatewayMutation, gatewayProfileMutation } from "@/lib/api/gateway-server";
+import { getSafeInternalPath, homePathForRole } from "@/lib/auth/route-protection";
+import { gatewayCurrentSession, gatewayMutation, gatewayProfileMutation } from "@/lib/api/gateway-server";
 import type { AuthFormState } from "@/features/auth/form-state";
 
 export type LoginState = { error: string | null };
@@ -51,7 +51,9 @@ export async function login(
   (await cookies()).set("rt_login_completed", "password", {
     path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 120,
   });
-  redirect(getSafeInternalPath(formData.get("next")) ?? "/dashboard");
+  // Without an explicit ?next=, each role lands in its own area (admin, partner, traveler).
+  const session = await gatewayCurrentSession();
+  redirect(getSafeInternalPath(formData.get("next")) ?? homePathForRole(session.data?.platformRole));
 }
 
 export async function signUp(

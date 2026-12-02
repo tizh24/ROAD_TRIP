@@ -39,3 +39,10 @@ export function buildLoginUrl(requestUrl: URL, sessionExpired: boolean) {
 
   return loginUrl;
 }
+
+/** Where each platform role lands after signing in (and from the landing page's account link). */
+export function homePathForRole(role: string | undefined | null) {
+  if (role === "ADMIN") return "/admin";
+  if (role === "PARTNER") return "/partner";
+  return "/dashboard";
+}
