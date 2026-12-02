@@ -65,7 +65,7 @@ test.describe("Journeys A and B — persisted trip planning", () => {
         /\/api\/v1\/trips\/?$/.test(response.url()),
       { timeout: 15_000 },
     );
-    await page.getByRole("button", { name: "Tạo và tiếp tục" }).click();
+    await page.getByRole("button", { name: "Tạo chuyến và mở lịch trình" }).click();
     const response = await createResponse;
     if (!response.ok()) {
       throw new Error(

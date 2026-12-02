@@ -27,6 +27,7 @@ test.describe("accessibility and responsive smoke", () => {
   test("critical login controls have visible keyboard focus", async ({ page }) => {
     await page.goto("/login");
     const order = [
+      page.getByRole("link", { name: /^Tripz/ }),
       page.getByRole("link", { name: /Về trang chủ/i }),
       page.getByRole("button", { name: /Google/ }),
       page.getByRole("button", { name: /Facebook/ }),

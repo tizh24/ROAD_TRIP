@@ -54,7 +54,7 @@ test.describe("Journey C — controlled collaboration", () => {
     const memberPage = await member.newPage();
     await memberPage.goto(new URL(invitationUrl!, baseURL).pathname);
     await memberPage.getByRole("button", { name: "Chấp nhận" }).click();
-    await expect(memberPage.getByText("Trạng thái: ACCEPTED")).toBeVisible();
+    await expect(memberPage.getByText("Đã chấp nhận", { exact: true })).toBeVisible();
     await memberPage.goto(`/trips/${tripId}`);
     await expect(memberPage.getByText("Thành viên chỉ xem")).toBeVisible();
     await expect(

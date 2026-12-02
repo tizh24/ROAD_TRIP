@@ -1,11 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 const sections = [
-  "Lập thử một chuyến đi.",
-  "Bắt đầu từ một vùng đất.",
-  "Cùng chỉnh lịch trình.",
-  "Từ ý tưởng đến chặng đầu tiên.",
-  "Bạn muốn đi qua đâu?",
+  "Cảm Hứng Điểm Đến",
+  "Thử lên lịch một chuyến",
+  "Dựng chuyến đi đầu tiên của bạn.",
 ];
 
 test.describe("public landing page", () => {
@@ -39,14 +37,11 @@ test.describe("public landing page", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    const plan = page.getByRole("link", { name: "Bắt đầu lên kế hoạch" }).first();
+    const plan = page.getByRole("link", { name: "Tạo chuyến đi", exact: true }).first();
     await expect(plan).toHaveAttribute("href", "/trips/new");
-    await expect(page.getByRole("link", { name: "Khám phá lộ trình" }).first()).toHaveAttribute("href", "/explore");
-    await expect(page.getByRole("banner").getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login");
-    await expect(page.getByRole("link", { name: "Xem lộ trình quanh Mã Pí Lèng" })).toHaveAttribute(
-      "href",
-      "/explore?q=M%C3%A3%20P%C3%AD%20L%C3%A8ng",
-    );
+    await expect(page.getByRole("link", { name: "Thử lên lịch một chuyến mẫu" })).toHaveAttribute("href", "#experience");
+    await expect(page.getByRole("link", { name: "Xem lộ trình của người khác" })).toHaveAttribute("href", "/explore");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Đăng Nhập" }).first()).toHaveAttribute("href", "/login");
 
     await plan.click();
     await expect(page).toHaveURL((url) => url.pathname === "/login" && url.searchParams.get("next") === "/trips/new");
@@ -55,7 +50,7 @@ test.describe("public landing page", () => {
   test("the live demo recalculates when its controls change", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const demo = page.locator("#demo-title").locator("xpath=ancestor::section[1]");
+    const demo = page.locator("#experience-title").locator("xpath=ancestor::section[1]");
     await demo.scrollIntoViewIfNeeded();
 
     await expect(demo.getByText("147 km")).toBeVisible();
@@ -72,30 +67,6 @@ test.describe("public landing page", () => {
     await expect(demo.getByText("Ngày 2")).toHaveCount(0);
   });
 
-  test("the pinned trip sheet follows its controls", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const section = page.locator("#features-title").locator("xpath=ancestor::section[1]");
-    await section.scrollIntoViewIfNeeded();
-
-    await section.getByText("Được chỉnh sửa", { exact: true }).last().click();
-    await expect(section.getByText("Được chỉnh sửa").first()).toBeVisible();
-    await section.getByText("Công khai", { exact: true }).last().click();
-    await expect(section.getByText("Hiển thị với cộng đồng")).toBeVisible();
-
-    await section.getByLabel("Số tiền khoản chi (đồng)").fill("150000");
-    await section.getByRole("button", { name: "Thêm khoản chi" }).click();
-    await expect(section.getByText("1.400.000 đ")).toBeVisible();
-  });
-
-  test("the closing sentence searches the public routes", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await page.getByLabel("Địa điểm").fill("Sa Pa");
-    await page.getByRole("button", { name: "Tìm", exact: true }).click();
-    await expect(page).toHaveURL((url) => url.pathname === "/explore" && url.searchParams.get("q") === "Sa Pa");
-  });
-
   test("shows no invented metrics, testimonials or AI claims, and credits every picture", async ({ page }) => {
     await page.goto("/");
     const text = await page.locator("main").innerText();
@@ -104,6 +75,7 @@ test.describe("public landing page", () => {
     }
     // The standalone word "AI", not letters inside another word (for example "KHAI" in uppercase labels).
     expect(text).not.toMatch(/(^|[^\p{L}])AI([^\p{L}]|$)/u);
-    await expect(page.locator("footer").getByText("Wikimedia Commons").first()).toBeVisible();
+    await expect(page.locator("footer").getByText("Ảnh nội bộ")).toBeVisible();
+    await expect(page.locator("footer a[href*=\"commons.wikimedia.org\"]").first()).toBeVisible();
   });
 });

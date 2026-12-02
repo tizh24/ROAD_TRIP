@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -17,6 +17,8 @@ const links = [
 export default function LandingTopBar({ signedIn, homeHref }: { signedIn: boolean; homeHref?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   // Section anchors live on the home page; from any other page they lead back to it.
   const onHome = usePathname() === "/";
   const anchor = (href: string) =>
@@ -31,6 +33,33 @@ export default function LandingTopBar({ signedIn, homeHref }: { signedIn: boolea
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // The mobile menu is a modal sheet: focus moves in, Tab stays inside (plus the toggle), Escape closes and hands focus back.
+  useEffect(() => {
+    if (!open) return;
+    const items = () => [...(panelRef.current?.querySelectorAll<HTMLElement>("a[href]") ?? []), toggleRef.current].filter((el): el is HTMLElement => Boolean(el));
+    items()[0]?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const list = items();
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header
@@ -90,6 +119,7 @@ export default function LandingTopBar({ signedIn, homeHref }: { signedIn: boolea
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
           className="z-50 grid size-11 place-items-center text-brand-charcoal md:hidden"
           aria-label={open ? "Đóng menu" : "Mở menu"}
@@ -101,6 +131,10 @@ export default function LandingTopBar({ signedIn, homeHref }: { signedIn: boolea
 
         <div
           className={`fixed inset-0 z-40 flex flex-col justify-between bg-brand-offwhite p-8 transition-all duration-300 md:hidden ${open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Điều hướng"
           aria-hidden={!open}
         >
           <div className="flex flex-col gap-6 pt-20 font-serif text-2xl">
