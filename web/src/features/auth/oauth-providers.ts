@@ -1,4 +1,4 @@
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 export type OAuthProvider = "google" | "facebook" | "apple";
 
@@ -15,5 +15,5 @@ export const oauthProviders: ReadonlyArray<{ id: OAuthProvider; label: string }>
  */
 export function startOAuth(provider: OAuthProvider): void {
   const label = oauthProviders.find((item) => item.id === provider)?.label ?? provider;
-  toast.info(`Đăng nhập bằng ${label} chưa được bật. Vui lòng dùng email và mật khẩu.`);
+  notify.info(`Đăng nhập bằng ${label} chưa được bật. Vui lòng dùng email và mật khẩu.`);
 }

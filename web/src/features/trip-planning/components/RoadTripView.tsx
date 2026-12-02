@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 import Link from "next/link";
@@ -104,8 +104,9 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
+      notify.success("Đã sao chép liên kết chuyến đi.");
     } catch {
-      // clipboard access fallback
+      notify.error("Không sao chép được liên kết. Hãy sao chép thủ công từ thanh địa chỉ.");
     }
   };
 
@@ -116,9 +117,10 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
     setCompletingTrip(true);
     try {
       await updateTripStatus(tripId, "COMPLETED");
+      notify.success("Chuyến đi đã hoàn tất. Chúc mừng bạn!");
       router.push(`/memory/${tripId}`);
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Không thể hoàn tất chuyến đi.");
+      notify.error("Không thể hoàn tất chuyến đi.", { cause: cause });
       setCompletingTrip(false);
     }
   };
@@ -126,7 +128,7 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
   const handleToggleLocationSharing = async () => {
     if (!isSharingLocation) {
       if (!navigator.geolocation) {
-        toast.error("Thiết bị không hỗ trợ định vị GPS.");
+        notify.error("Thiết bị không hỗ trợ định vị GPS.");
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -139,12 +141,20 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
               consentGiven: true,
             });
             setIsSharingLocation(true);
+            notify.success("Đang chia sẻ vị trí với bạn đồng hành.");
           } catch (cause) {
-            toast.error(cause instanceof Error ? cause.message : "Không thể chia sẻ vị trí.");
+            notify.error("Không thể chia sẻ vị trí.", { cause: cause });
           }
         },
         (err) => {
-          toast.error(`Không thể lấy tọa độ GPS: ${err.message}`);
+          notify.error(
+            err.code === err.PERMISSION_DENIED
+              ? "Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho Tripz trong trình duyệt."
+              : err.code === err.TIMEOUT
+                ? "Lấy vị trí quá lâu. Hãy ra nơi thoáng hơn rồi thử lại."
+                : "Chưa xác định được vị trí của bạn lúc này.",
+            { id: "gps" },
+          );
         },
         { enableHighAccuracy: true },
       );
@@ -157,8 +167,9 @@ export default function RoadTripView({ tripId }: { tripId: string }) {
           consentGiven: false,
         });
         setIsSharingLocation(false);
+        notify.info("Đã tắt chia sẻ vị trí.");
       } catch (cause) {
-        toast.error(cause instanceof Error ? cause.message : "Không thể tắt chia sẻ vị trí.");
+        notify.error("Không thể tắt chia sẻ vị trí.", { cause: cause });
       }
     }
   };

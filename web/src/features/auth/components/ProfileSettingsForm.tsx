@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { updateProfileName } from "@/features/auth/actions";
 import { initialAuthFormState } from "@/features/auth/form-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import FormNotice from "@/features/auth/components/shared/FormNotice";
 
 function SaveButton() {
   const { pending } = useFormStatus();
@@ -43,13 +44,7 @@ export default function ProfileSettingsForm({ fullName, email }: { fullName: str
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Email được quản lý bởi nhà cung cấp đăng nhập và chưa thể thay đổi tại đây.</p>
           </div>
           <SaveButton />
-          {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
-          {state.message && (
-            <p role="status" className="flex items-center gap-2 text-sm text-success">
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-              {state.message}
-            </p>
-          )}
+          <FormNotice error={state.error} message={state.message} id="profile-notice" />
         </form>
       </section>
 

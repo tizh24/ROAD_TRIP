@@ -6,6 +6,7 @@ import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
 import { addStop, searchPlaces } from "@/features/trip-planning/api/trips";
 import type { Place } from "@/features/trip-planning/api/trip-model";
 import { trackAnalytics } from "@/lib/analytics/analytics";
+import { useErrorToast } from "@/lib/use-error-toast";
 
 export default function PlaceSearch({ tripId, dayId, stopCount, onAdded }: { tripId: string; dayId: string; stopCount: number; onAdded: () => void }) {
   const [query, setQuery] = useState(""); const [places, setPlaces] = useState<readonly Place[]>([]); const [message, setMessage] = useState<string>(); const [busy, setBusy] = useState(false);
@@ -20,6 +21,7 @@ export default function PlaceSearch({ tripId, dayId, stopCount, onAdded }: { tri
     }, 300);
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [query]);
+  useErrorToast(message, "place-search-error");
   function updateQuery(value: string) { setQuery(value); if (value.trim().length < 2) { setPlaces([]); setMessage(undefined); } }
   async function select(place: Place) {
     setBusy(true); setMessage(undefined);
@@ -33,7 +35,6 @@ export default function PlaceSearch({ tripId, dayId, stopCount, onAdded }: { tri
       <label htmlFor="place-search" className="flex items-center gap-2 text-xs font-bold text-primary-ink"><Search className="size-4" aria-hidden="true" />Thêm điểm dừng qua dịch vụ bản đồ</label>
       <input id="place-search" role="combobox" aria-expanded={places.length > 0} aria-controls="place-search-results" aria-autocomplete="list" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="Tìm địa điểm…" className="field mt-2 min-h-11 bg-card" />
       {busy && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">Đang tìm…</p>}
-      {message && <p role="alert" className="mt-2 text-sm text-destructive">{message} <button type="button" onClick={() => updateQuery(query)} className="focus-ring rounded font-medium underline">Thử lại</button></p>}
       <ul id="place-search-results" role="listbox" className={`mt-2 overflow-hidden rounded-xl border bg-card ${places.length === 0 ? "hidden" : ""}`}>
         {places.map((place) => (
           <li key={place.id}>

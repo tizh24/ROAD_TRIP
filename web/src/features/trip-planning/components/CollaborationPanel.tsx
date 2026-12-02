@@ -28,6 +28,7 @@ import InviteForm from "./collaboration/InviteForm";
 import ListControls from "./collaboration/ListControls";
 import LoadMore from "./collaboration/LoadMore";
 import MemberList from "./collaboration/MemberList";
+import { notify } from "@/lib/notify";
 
 type PendingAction = "invite" | `member:${string}` | `invitation:${string}`;
 
@@ -88,13 +89,15 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
       setShareLink(link);
       setEmail("");
       await load();
+      let copied = true;
       try {
         await navigator.clipboard?.writeText(link);
       } catch {
-        // The visible link remains available when clipboard permission is denied.
+        copied = false; // The visible link remains available when clipboard permission is denied.
       }
+      notify.success(copied ? "Đã tạo lời mời và sao chép liên kết." : "Đã tạo lời mời. Hãy sao chép liên kết bên dưới để gửi.")
     } catch (cause) {
-      setError(message(cause, "Không thể tạo lời mời."));
+      notify.error("Không thể tạo lời mời.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -106,8 +109,9 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await changeMemberPermission(tripId, userId, nextPermission);
       await load();
+      notify.success(nextPermission === "EDIT" ? "Đã cho phép chỉnh sửa." : "Đã chuyển sang chỉ xem.");
     } catch (cause) {
-      setError(message(cause, "Không thể cập nhật quyền."));
+      notify.error("Không thể cập nhật quyền.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -119,8 +123,9 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await removeMember(tripId, userId);
       await load();
+      notify.success("Đã gỡ thành viên khỏi chuyến đi.");
     } catch (cause) {
-      setError(message(cause, "Không thể gỡ thành viên."));
+      notify.error("Không thể gỡ thành viên.", { cause });
     } finally {
       setPendingAction(undefined);
     }
@@ -132,8 +137,9 @@ export default function CollaborationPanel({ tripId }: { tripId: string }) {
     try {
       await revokeInvitation(tripId, invitationId);
       await load();
+      notify.success("Đã thu hồi lời mời.");
     } catch (cause) {
-      setError(message(cause, "Không thể thu hồi lời mời."));
+      notify.error("Không thể thu hồi lời mời.", { cause });
     } finally {
       setPendingAction(undefined);
     }

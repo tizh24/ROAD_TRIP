@@ -1,13 +1,14 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspacePage } from "@/components/shell/WorkspacePage";
 import OptionSelect from "@/components/ui/OptionSelect";
+import LoadError from "@/components/ui/LoadError";
 import {
   getAdminUsers,
   updateAdminUserRole,
@@ -27,7 +28,6 @@ export default function AdminSettingsPanel() {
   const [error, setError] = useState<string>();
   const [search, setSearch] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -54,10 +54,9 @@ export default function AdminSettingsPanel() {
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)),
       );
-      setSuccessMessage(`Đã cập nhật vai trò cho người dùng thành ${newRole}.`);
-      setTimeout(() => setSuccessMessage(null), 3000);
+      notify.success(`Đã cập nhật vai trò thành ${newRole}.`, { id: "role-updated" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể cập nhật quyền người dùng.");
+      notify.error("Không thể cập nhật quyền người dùng.", { cause: err });
     } finally {
       setUpdatingId(null);
     }
@@ -92,13 +91,6 @@ export default function AdminSettingsPanel() {
         </Button>
       </div>
 
-      {successMessage && (
-        <p role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-success/30 bg-success-soft p-3 text-sm text-success">
-          <CheckCircle2 className="size-4" aria-hidden="true" />
-          {successMessage}
-        </p>
-      )}
-
       {loading ? (
         <div className="mt-6 grid gap-1" aria-busy="true" aria-label="Đang tải danh sách tài khoản">
           {[1, 2, 3, 4].map((item) => (
@@ -106,10 +98,7 @@ export default function AdminSettingsPanel() {
           ))}
         </div>
       ) : error ? (
-        <div className="glass mt-6 p-6">
-          <p role="alert" className="text-sm text-destructive">{error}</p>
-          <Button type="button" className="mt-4 min-h-11" onClick={loadUsers}>Thử lại</Button>
-        </div>
+        <LoadError title="Chưa tải được danh sách người dùng" error={error} onRetry={loadUsers} />
       ) : filteredUsers.length === 0 ? (
         <div className="mt-6 glass flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
           <p className="text-base font-medium">Không tìm thấy người dùng phù hợp</p>

@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 import Link from "next/link";
@@ -74,8 +74,9 @@ export default function TripMemoryView({ tripId }: { tripId: string }) {
     try {
       await addTripMemoryPhoto(tripId, { photoUrl, caption });
       await load();
+      notify.success("Đã thêm ảnh vào kỷ niệm.");
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Không thể thêm ảnh.");
+      notify.error("Không thể thêm ảnh.", { cause: cause });
     }
   }
 
@@ -83,8 +84,9 @@ export default function TripMemoryView({ tripId }: { tripId: string }) {
     try {
       await addTripExpense(tripId, input);
       await load();
+      notify.success("Đã ghi nhận khoản chi.");
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Không thể lưu khoản chi tiêu.");
+      notify.error("Không thể lưu khoản chi tiêu.", { cause: cause });
     }
   }
 
@@ -99,8 +101,9 @@ export default function TripMemoryView({ tripId }: { tripId: string }) {
     try {
       await deleteTripExpense(tripId, expenseId);
       await load();
+      notify.success("Đã xóa khoản chi.");
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Không thể xóa chi tiêu.");
+      notify.error("Không thể xóa chi tiêu.", { cause: cause });
     }
   }
 
@@ -115,8 +118,9 @@ export default function TripMemoryView({ tripId }: { tripId: string }) {
         coverPhotoUrl: memory.coverPhotoUrl,
       });
       await load();
+      notify.success("Đã cập nhật quyền xem kỷ niệm.");
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Không thể cập nhật quyền hiển thị.");
+      notify.error("Không thể cập nhật quyền hiển thị.", { cause: cause });
     } finally {
       setSavingVisibility(false);
     }

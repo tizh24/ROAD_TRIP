@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { clonePublicTrip } from "@/features/trip-planning/api/public-trips";
 import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
+import { useErrorToast } from "@/lib/use-error-toast";
 
 type PublicTripDetail = {
   id: string;
@@ -33,6 +34,7 @@ export default function TripDetailView({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  useErrorToast(error, "clone-error");
 
   const clone = async () => {
     if (!isAuthenticated) {
@@ -78,11 +80,6 @@ export default function TripDetailView({
           </dl>
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
           <Button type="button" size="lg" disabled={busy} onClick={() => void clone()}>
             <Copy aria-hidden="true" />
             {busy ? "Đang tạo bản sao…" : isAuthenticated ? "Clone lộ trình" : "Đăng nhập để clone"}

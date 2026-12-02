@@ -7,23 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import AuthField from "../shared/AuthField";
 import AuthSubmitButton from "../shared/AuthSubmitButton";
+import FormNotice from "../shared/FormNotice";
 
 const initialState: LoginState = { error: null };
 
-/** Email and password form. Shows the action error, or the redirect error passed from the page, above the fields. */
+/** Email and password form. The action error, or the redirect error passed from the page, appears as a toast. */
 export default function LoginForm({ nextPath, redirectError }: { nextPath?: string; redirectError?: string | null }) {
   const [state, action] = useActionState(login, initialState);
   const activeError = state.error ?? redirectError ?? null;
 
   return (
     <form action={action} className="space-y-4">
-      {activeError && (
-        <div role="alert" aria-live="polite" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
-          {activeError}
-        </div>
-      )}
+      <FormNotice error={activeError} id="login-notice" />
       {nextPath && <input type="hidden" name="next" value={nextPath} />}
-      <AuthField id="email" name="email" type="email" label="Email" autoComplete="email" spellCheck={false} required placeholder="tenban@example.com" />
+      <AuthField id="email" name="email" type="email" label="Email" defaultValue={state.email} key={state.email} autoComplete="email" spellCheck={false} required placeholder="tenban@example.com" />
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label htmlFor="password" className="font-mono text-[0.6875rem] font-normal uppercase tracking-widest text-brand-muted">Mật khẩu</Label>

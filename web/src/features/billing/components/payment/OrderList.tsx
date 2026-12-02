@@ -1,23 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { OrderRecord } from "@/features/billing/api/billing";
 import { money } from "../travel-book/book-pricing";
+import { useErrorToast } from "@/lib/use-error-toast";
 
 /** /payment without an orderId: header card and the user's orders. */
 export default function OrderList({ orders, error }: { orders: readonly OrderRecord[]; error?: string }) {
+  useErrorToast(error, "orders-error");
   return (
     <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
       <header className="glass p-5">
         <h1 className="text-title">Các giao dịch của bạn</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Danh sách các đơn in Travel Book và dịch vụ đối tác bạn đã tạo.</p>
       </header>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
 
       {orders.length === 0 ? (
         <div className="glass flex flex-col items-center border-dashed px-6 py-14 text-center">

@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
@@ -60,7 +60,7 @@ export default function PublicProfilePage({
           : null,
       );
     } catch {
-      toast.error("Vui lòng đăng nhập để theo dõi người dùng này.");
+      notify.error("Vui lòng đăng nhập để theo dõi người dùng này.");
     } finally {
       setUpdatingFollow(false);
     }

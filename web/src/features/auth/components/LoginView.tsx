@@ -6,7 +6,7 @@ import OAuthButtons from "./shared/OAuthButtons";
 const errorMessages = {
   callback: "Liên kết đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
   session_expired: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.",
-  auth_unavailable: "Không thể xác minh tài khoản lúc này. Vui lòng kiểm tra cấu hình máy chủ rồi thử lại.",
+  auth_unavailable: "Chưa kết nối được dịch vụ đăng nhập. Hãy thử lại sau ít phút.",
 } as const;
 
 interface LoginViewProps {

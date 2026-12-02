@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import LoginAnalyticsMarker from "@/lib/analytics/LoginAnalyticsMarker";
 import { Toaster } from "@/components/ui/sonner";
+import FieldValidation from "@/components/ui/FieldValidation";
 
 export const metadata: Metadata = {
   title: { default: "Tripz - Lên lịch cả chuyến đi trên một tấm bản đồ", template: "%s · Tripz" },
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LoginAnalyticsMarker />
         <div className="relative flex min-h-dvh w-full flex-1 flex-col">{children}</div>
         <Toaster />
+        <FieldValidation />
       </body>
     </html>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 import { useCallback, useEffect, useState } from "react";
@@ -17,6 +17,7 @@ import {
 import ListingCard from "./ListingCard";
 import ListingDialog, { type NewListingInput } from "./ListingDialog";
 import WorkspaceLinks from "./WorkspaceLinks";
+import LoadError from "@/components/ui/LoadError";
 
 /** /partner: listing totals, the partner's own listings and links to the other modules. */
 export default function PartnerOverviewPanel() {
@@ -48,8 +49,9 @@ export default function PartnerOverviewPanel() {
       const created = await createPartnerListing({ ...input, status: "ACTIVE" });
       setListings((prev) => [created, ...prev]);
       setDialogOpen(false);
+      notify.success("Đã thêm dịch vụ mới.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể tạo dịch vụ đối tác.");
+      notify.error("Không thể tạo dịch vụ đối tác.", { cause: err });
       throw err;
     }
   };
@@ -59,8 +61,9 @@ export default function PartnerOverviewPanel() {
     try {
       await updatePartnerListing(listing.id, { status: nextStatus });
       setListings((prev) => prev.map((item) => (item.id === listing.id ? { ...item, status: nextStatus } : item)));
+      notify.success(nextStatus === "ACTIVE" ? "Dịch vụ đã được bật lại." : "Đã tạm dừng dịch vụ.");
     } catch {
-      toast.error("Không thể cập nhật trạng thái dịch vụ.");
+      notify.error("Không thể cập nhật trạng thái dịch vụ.");
     }
   };
 
@@ -71,8 +74,9 @@ export default function PartnerOverviewPanel() {
     try {
       await deletePartnerListing(listingId);
       setListings((prev) => prev.filter((item) => item.id !== listingId));
+      notify.success("Đã xóa dịch vụ.");
     } catch {
-      toast.error("Không thể xóa dịch vụ.");
+      notify.error("Không thể xóa dịch vụ.");
     }
   };
 
@@ -119,10 +123,7 @@ export default function PartnerOverviewPanel() {
             ))}
           </div>
         ) : error ? (
-          <div className="glass mt-6 p-6">
-            <p role="alert" className="text-sm text-destructive">{error}</p>
-            <Button type="button" className="mt-4 min-h-11" onClick={loadListings}>Thử lại</Button>
-          </div>
+          <LoadError title="Chưa tải được danh sách dịch vụ" error={error} onRetry={loadListings} />
         ) : listings.length === 0 ? (
           <div className="glass mt-6 border-dashed px-6 py-14 text-center">
             <h3 className="text-sm font-bold">Bạn chưa có dịch vụ nào</h3>

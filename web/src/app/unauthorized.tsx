@@ -1,20 +1,18 @@
-import Link from "next/link";
-import StatusPage from "@/components/ui/StatusPage";
-import { Button } from "@/components/ui/button";
+import StatusPage, { StatusButton } from "@/components/ui/StatusPage";
+
+export const metadata = { title: "Yêu cầu đăng nhập" };
 
 export default function Unauthorized() {
   return (
     <StatusPage
+      tone="signin"
       code="401"
-      title="Yêu cầu đăng nhập"
+      kicker="Cần đăng nhập"
+      title="Hãy đăng nhập để đi tiếp"
       description="Bạn cần đăng nhập tài khoản Tripz để thực hiện thao tác hoặc truy cập vào nội dung bảo mật này."
     >
-      <Button asChild className="min-h-11">
-        <Link href="/login">Đăng nhập</Link>
-      </Button>
-      <Button asChild variant="outline" className="min-h-11">
-        <Link href="/">Về trang chủ</Link>
-      </Button>
+      <StatusButton href="/login">Đăng nhập</StatusButton>
+      <StatusButton href="/" variant="outline">Về trang chủ</StatusButton>
     </StatusPage>
   );
 }

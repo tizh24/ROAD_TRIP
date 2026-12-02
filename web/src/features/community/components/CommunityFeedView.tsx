@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -71,7 +71,7 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
   /** Visitors can read everything; any action sends them to sign in and brings them back here. */
   const requireSignIn = (action: string) => {
     if (signedIn) return true;
-    toast(`Hãy đăng nhập để ${action}.`, { action: { label: "Đăng nhập", onClick: () => router.push("/login?next=/feed") } });
+    notify.info(`Hãy đăng nhập để ${action}.`, { id: "login-required", action: { label: "Đăng nhập", onClick: () => router.push("/login?next=/feed") } });
     return false;
   };
 
@@ -81,7 +81,7 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
       const res = await togglePostLike(postId);
       patchPost(postId, (p) => ({ ...p, hasLiked: res.liked, likeCount: res.liked ? p.likeCount + 1 : Math.max(p.likeCount - 1, 0) }));
     } catch (err) {
-      toast.error(failureMessage(err, "thích bài viết"));
+      notify.error(failureMessage(err, "thích bài viết"));
     }
   };
 
@@ -90,8 +90,9 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
     try {
       const res = await togglePostSave(postId);
       patchPost(postId, (p) => ({ ...p, hasSaved: res.saved, saveCount: res.saved ? p.saveCount + 1 : Math.max(p.saveCount - 1, 0) }));
+      notify.success(res.saved ? "Đã lưu bài viết." : "Đã bỏ lưu bài viết.", { id: "post-save" });
     } catch (err) {
-      toast.error(failureMessage(err, "lưu bài viết"));
+      notify.error(failureMessage(err, "lưu bài viết"));
     }
   };
 
@@ -118,8 +119,9 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
       const created = await createPostComment(postId, content);
       setComments((prev) => [...prev, created]);
       patchPost(postId, (p) => ({ ...p, commentCount: p.commentCount + 1 }));
+      notify.success("Đã gửi bình luận.", { id: "post-comment" });
     } catch (err) {
-      toast.error(failureMessage(err, "gửi bình luận"));
+      notify.error(failureMessage(err, "gửi bình luận"));
       throw new Error("comment failed");
     }
   };
@@ -130,8 +132,9 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
       const created = await createCommunityPost(input);
       setPosts((prev) => [created, ...prev]);
       setComposerOpen(false);
+      notify.success("Bài viết của bạn đã được đăng.");
     } catch (err) {
-      toast.error(failureMessage(err, "đăng bài viết"));
+      notify.error(failureMessage(err, "đăng bài viết"));
       throw err;
     }
   };
@@ -142,7 +145,7 @@ export default function CommunityFeedView({ signedIn }: { signedIn: boolean }) {
       await submitReport({ targetType: reporting.type, targetId: reporting.id, reason, details });
       return true;
     } catch {
-      toast.error("Không thể gửi báo cáo vi phạm.");
+      notify.error("Không thể gửi báo cáo vi phạm.");
       return false;
     }
   };

@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { WorkspacePage } from "@/components/shell/WorkspacePage";
+import LoadError from "@/components/ui/LoadError";
 import {
   fetchModerationReports,
   resolveModerationReport,
@@ -54,9 +55,9 @@ export default function ModerationPanel() {
       if (hidePost && report.target_type === "POST") await setPostModerationStatus(report.target_id, "HIDDEN");
       await resolveModerationReport(report.id, status, notes[report.id]?.trim() || undefined);
       setReports((prev) => prev.map((item) => (item.id === report.id ? { ...item, status } : item)));
-      toast.success(hidePost ? "Đã ẩn bài viết và đóng báo cáo." : "Đã cập nhật báo cáo.");
+      notify.success(hidePost ? "Đã ẩn bài viết và đóng báo cáo." : "Đã cập nhật báo cáo.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể xử lý báo cáo.");
+      notify.error("Không thể xử lý báo cáo.", { cause: err });
     } finally {
       setBusyId(undefined);
     }
@@ -94,10 +95,7 @@ export default function ModerationPanel() {
           {[1, 2, 3].map((n) => <Skeleton key={n} className="h-28 rounded-2xl" />)}
         </div>
       ) : error ? (
-        <div className="glass mt-6 p-6">
-          <p role="alert" className="text-sm text-destructive">{error}</p>
-          <Button type="button" className="mt-4 min-h-11" onClick={() => void load()}>Thử lại</Button>
-        </div>
+        <LoadError title="Chưa tải được hàng đợi" error={error} onRetry={() => void load()} />
       ) : visible.length === 0 ? (
         <div className="glass mt-6 border-dashed px-6 py-14 text-center">
           <h2 className="text-sm font-bold">Hàng đợi đang trống</h2>

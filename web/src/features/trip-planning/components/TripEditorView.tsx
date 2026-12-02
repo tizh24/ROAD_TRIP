@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
 import {
   getTrip,
@@ -24,6 +23,8 @@ import VisibilityPanel from "./planner/VisibilityPanel";
 import { trackAnalytics } from "@/lib/analytics/analytics";
 import FeedbackState from "@/components/ui/FeedbackState";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useErrorToast } from "@/lib/use-error-toast";
+import { notify } from "@/lib/notify";
 
 type State = { kind: "loading" } | { kind: "ready"; trip: TripDetail } | { kind: "missing" } | { kind: "forbidden" } | { kind: "error"; message: string };
 
@@ -50,6 +51,12 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
   }, [tripId]);
   useEffect(() => { queueMicrotask(() => { void load(); }); }, [load]);
   useEffect(() => { if (state.kind === "ready") trackAnalytics("trip_edit_resumed", { role: state.trip.role, permission: state.trip.permission }, { dedupeKey: state.trip.id }); }, [state]);
+
+  // Failures and conflicts are announced as toasts, never as boxes inside the page.
+  useErrorToast(mutationError, "trip-mutation", { label: "Tải lại", onClick: () => void load() });
+  useEffect(() => {
+    if (conflictNotice) notify.warning(conflictNotice, { id: "trip-conflict", duration: 12000, onDismiss: () => setConflictNotice(undefined) });
+  }, [conflictNotice]);
 
 
   const frame = "page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0";
@@ -121,6 +128,7 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
       await updateTripVisibility(trip.id, newVisibility);
       trackAnalytics("trip_visibility_updated", { visibility: newVisibility }, { dedupeKey: trip.id });
       await load();
+      notify.success(newVisibility === "PRIVATE" ? "Chuyến đi đã chuyển về riêng tư." : newVisibility === "UNLISTED" ? "Ai có liên kết đều xem được chuyến đi." : "Chuyến đi đã được công khai lên cộng đồng.");
     } catch (err) {
       if (err instanceof GatewayApiError && err.code === "TRIP_INCOMPLETE_FOR_PUBLICATION") {
         setVisibilityError("Chuyến đi cần có ít nhất một điểm dừng trước khi có thể công khai.");
@@ -138,8 +146,9 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
+      notify.success("Đã sao chép liên kết.", { id: "copy-link" });
     } catch {
-      // clipboard access fallback
+      notify.error("Không sao chép được liên kết. Hãy sao chép thủ công từ thanh địa chỉ.", { id: "copy-link" });
     }
   }
 
@@ -149,15 +158,6 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
   return (
     <div className="page-stack px-[var(--space-page)] py-[var(--space-section)] lg:px-0 lg:py-0">
       <PlannerHeader trip={trip} canEdit={canEdit} roleLabel={roleLabel} visibilityLabel={visibilityLabel} totalStops={totalStops} completion={completion} />
-
-      {conflictNotice && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning-soft p-4 text-sm">
-          <span>{conflictNotice}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConflictNotice(undefined)}>
-            Đóng
-          </Button>
-        </div>
-      )}
 
       {trip.role === "OWNER" && (
         <VisibilityPanel
@@ -193,15 +193,6 @@ export default function TripEditorView({ tripId }: { tripId: string }) {
               </div>
               <span className="rounded-lg bg-muted px-2.5 py-1 text-[0.6875rem] font-semibold text-muted-foreground">{activeDay.stops.length} điểm dừng</span>
             </div>
-
-            {mutationError && (
-              <p role="alert" className="text-sm text-destructive">
-                {mutationError}{" "}
-                <button type="button" onClick={() => void load()} className="focus-ring rounded font-medium underline">
-                  Tải lại
-                </button>
-              </p>
-            )}
 
             {!canEdit && (
               <div className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning">

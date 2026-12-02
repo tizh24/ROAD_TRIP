@@ -1,6 +1,9 @@
+"use client";
+
 import { Check, Copy, Globe2, Link2, Lock, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import OptionSelect from "@/components/ui/OptionSelect";
+import { useErrorToast } from "@/lib/use-error-toast";
 
 type Visibility = "PRIVATE" | "UNLISTED" | "PUBLISHED";
 
@@ -32,6 +35,7 @@ export default function VisibilityPanel({
   onChange: (next: Visibility) => void;
   onCopy: () => void;
 }) {
+  useErrorToast(error, "visibility-error");
   const current = visibility ?? "PRIVATE";
   return (
     <section className="glass p-5" aria-labelledby="visibility-controls-title">
@@ -59,11 +63,6 @@ export default function VisibilityPanel({
           )}
         </div>
       </div>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {error}
-        </p>
-      )}
     </section>
   );
 }

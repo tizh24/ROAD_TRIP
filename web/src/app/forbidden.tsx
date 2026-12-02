@@ -1,20 +1,18 @@
-import Link from "next/link";
-import StatusPage from "@/components/ui/StatusPage";
-import { Button } from "@/components/ui/button";
+import StatusPage, { StatusButton } from "@/components/ui/StatusPage";
+
+export const metadata = { title: "Không có quyền truy cập" };
 
 export default function Forbidden() {
   return (
     <StatusPage
+      tone="locked"
       code="403"
-      title="Không có quyền truy cập"
+      kicker="Không có quyền"
+      title="Khu vực này cần quyền riêng"
       description="Tài khoản của bạn không có đủ đặc quyền hoặc vai trò quản trị để truy cập trang hoặc thao tác này."
     >
-      <Button asChild className="min-h-11">
-        <Link href="/dashboard">Về bảng điều khiển</Link>
-      </Button>
-      <Button asChild variant="outline" className="min-h-11">
-        <Link href="/">Về trang chủ</Link>
-      </Button>
+      <StatusButton href="/dashboard">Về bảng điều khiển</StatusButton>
+      <StatusButton href="/" variant="outline">Về trang chủ</StatusButton>
     </StatusPage>
   );
 }

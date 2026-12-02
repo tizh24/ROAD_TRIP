@@ -49,8 +49,8 @@ export function PendingNotice({ application }: { application: PartnerApplication
 
 export function RejectedNotice({ application }: { application: PartnerApplication }) {
   return (
-    <div role="alert" className="glass flex items-start gap-3 border-destructive/30 p-5">
-      <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+    <div role="status" className="glass flex items-start gap-3 border-warning/40 p-5">
+      <AlertCircle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
       <div>
         <h2 className="text-base font-medium">Hồ sơ đối tác cần bổ sung thông tin</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">

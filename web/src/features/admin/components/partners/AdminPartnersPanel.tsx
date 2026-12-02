@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
@@ -13,6 +13,7 @@ import {
   type PartnerApplication,
 } from "@/features/partner/api/partner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import LoadError from "@/components/ui/LoadError";
 
 export default function AdminPartnersPanel() {
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
@@ -64,8 +65,9 @@ export default function AdminPartnersPanel() {
         ),
       );
       setReviewingApp(null);
+      notify.success(reviewAction === "APPROVE" ? "Đã duyệt hồ sơ đối tác." : "Đã từ chối hồ sơ đối tác.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể xử lý yêu cầu duyệt.");
+      notify.error("Không thể xử lý yêu cầu duyệt.", { cause: err });
     } finally {
       setSubmittingReview(false);
     }
@@ -121,10 +123,7 @@ export default function AdminPartnersPanel() {
           ))}
         </div>
       ) : error ? (
-        <div className="glass mt-6 p-6">
-          <p role="alert" className="text-sm text-destructive">{error}</p>
-          <Button type="button" className="mt-4 min-h-11" onClick={loadApplications}>Thử lại</Button>
-        </div>
+        <LoadError title="Chưa tải được hồ sơ đối tác" error={error} onRetry={loadApplications} />
       ) : filteredApps.length === 0 ? (
         <div className="mt-6 glass flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
           <h2 className="text-sm font-bold">Không có hồ sơ nào</h2>

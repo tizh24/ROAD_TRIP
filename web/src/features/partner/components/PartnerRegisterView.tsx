@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,8 +32,9 @@ export default function PartnerRegisterView() {
   const handleSubmit = async (input: ApplicationInput) => {
     try {
       setApplication(await submitPartnerApplication(input));
+      notify.success("Đã gửi hồ sơ đối tác. Chúng tôi sẽ phản hồi qua email.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể gửi hồ sơ đăng ký.");
+      notify.error("Không thể gửi hồ sơ đăng ký.", { cause: err });
     }
   };
 

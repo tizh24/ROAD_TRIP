@@ -1,28 +1,25 @@
 "use client";
 
 import "./globals.css";
+import StatusPage, { StatusButton } from "@/components/ui/StatusPage";
+import { editorialFonts } from "@/lib/editorial-fonts";
 
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+/** Last resort when the root layout itself fails. Own document, so it carries the fonts and the editorial tokens itself. */
+export default function GlobalError({ error, retry, reset }: { error: Error & { digest?: string }; retry?: () => void; reset?: () => void }) {
+  const again = retry ?? reset;
   return (
-    <html lang="vi">
-      <body>
-        <main className="flex min-h-screen items-center justify-center bg-background p-6">
-          <div className="w-full max-w-md space-y-6">
-            <div className="space-y-2">
-              <h1 className="text-2xl font-semibold tracking-tight">Tripz tạm thời không mở được</h1>
-              <p className="text-sm leading-6 text-muted-foreground">
-                Đã có lỗi nghiêm trọng khi tải ứng dụng. Hãy thử tải lại; nếu lỗi lặp lại, vui lòng quay lại sau.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Tải lại
-            </button>
-          </div>
-        </main>
+    <html lang="vi" className="antialiased">
+      <body className={`${editorialFonts} editorial bg-background text-foreground`}>
+        <StatusPage
+          tone="broken"
+          kicker="Sự cố nghiêm trọng"
+          title="Tripz tạm thời không mở được"
+          description="Đã có lỗi khi tải ứng dụng. Hãy thử tải lại; nếu lỗi lặp lại, bạn vui lòng quay lại sau ít phút."
+          reference={error.digest}
+        >
+          {again ? <StatusButton onClick={again}>Tải lại</StatusButton> : null}
+          <StatusButton href="/" variant="outline">Về trang chủ</StatusButton>
+        </StatusPage>
       </body>
     </html>
   );

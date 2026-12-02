@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "@/components/ui/sonner";
+import { notify } from "@/lib/notify";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -62,7 +62,7 @@ export default function TravelBookView({ tripId }: { tripId: string }) {
     if (!book) return;
 
     if (format !== "DIGITAL_PDF" && (!shipping.recipientName.trim() || !shipping.phone.trim() || !shipping.address.trim())) {
-      toast.error("Vui lòng nhập đầy đủ thông tin giao nhận sách.");
+      notify.error("Vui lòng nhập đầy đủ thông tin giao nhận sách.");
       return;
     }
 
@@ -90,9 +90,10 @@ export default function TravelBookView({ tripId }: { tripId: string }) {
         metadata: { format, pageCount: book.pageCount, recipientName: shipping.recipientName },
       });
 
+      notify.success("Đã tạo đơn đặt sách. Hãy hoàn tất thanh toán.");
       router.push(`/payment?orderId=${order.id}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể tạo đơn đặt sách.");
+      notify.error("Không thể tạo đơn đặt sách.", { cause: err });
     } finally {
       setOrdering(false);
     }

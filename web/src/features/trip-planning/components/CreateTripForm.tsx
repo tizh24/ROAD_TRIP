@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cloneElement, FormEvent, useRef, useState, type ReactElement } from "react";
-import { GatewayApiError } from "@/features/trip-planning/api/gateway-request";
 import { createTrip } from "@/features/trip-planning/api/trips";
 import { createTripInputSchema } from "@/features/trip-planning/api/trip-model";
 import { trackAnalytics } from "@/lib/analytics/analytics";
-import FeedbackState from "@/components/ui/FeedbackState";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { notify } from "@/lib/notify";
 
 type FormValues = { title: string; description: string; startDate: string; endDate: string; budgetAmount: string };
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
@@ -22,7 +21,6 @@ export default function CreateTripForm() {
   const router = useRouter();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitError, setSubmitError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const idempotencyKey = useRef<string | undefined>(undefined);
 
@@ -52,7 +50,6 @@ export default function CreateTripForm() {
       return;
     }
 
-    setSubmitError(undefined);
     setIsSubmitting(true);
     idempotencyKey.current ??= crypto.randomUUID();
     const mutationKey = idempotencyKey.current;
@@ -61,9 +58,10 @@ export default function CreateTripForm() {
       const trip = await createTrip(parsed.data, mutationKey);
       const dayCount = Math.round((Date.parse(`${parsed.data.endDate}T00:00:00Z`) - Date.parse(`${parsed.data.startDate}T00:00:00Z`)) / 86_400_000) + 1;
       trackAnalytics("trip_created", { dayCount }, { dedupeKey: mutationKey });
+      notify.success("Đã tạo chuyến đi mới. Hãy thêm điểm dừng đầu tiên!");
       router.replace(`/planner/${trip.id}`);
     } catch (error) {
-      setSubmitError(error instanceof GatewayApiError ? error.message : "Không thể tạo chuyến đi. Vui lòng thử lại.");
+      notify.error("Không thể tạo chuyến đi. Vui lòng thử lại.", { cause: error, id: "create-trip" });
       setIsSubmitting(false);
     }
   }
@@ -89,9 +87,6 @@ export default function CreateTripForm() {
           </p>
         </header>
 
-        {submitError && (
-          <FeedbackState kind="error" title="Không thể tạo chuyến đi" description={submitError} actionLabel="Thử lại" onAction={() => setSubmitError(undefined)} />
-        )}
         <Field name="title" label="Tên chuyến đi *" error={errors.title}>
           <Input id="title" required value={values.title} onChange={(event) => update("title", event.target.value)} className="field" placeholder="Ví dụ: Hà Giang đầu mùa mây" aria-invalid={Boolean(errors.title)} />
         </Field>
