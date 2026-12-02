@@ -124,6 +124,17 @@ export const adminShell: ShellConfig = {
   ],
 };
 
+export const moderatorShell: ShellConfig = {
+  area: "Kiểm duyệt",
+  rootLabel: "Kiểm duyệt",
+  groups: [
+    {
+      label: "Nội dung",
+      items: [{ label: "Hàng đợi báo cáo", href: "/admin/moderation", icon: ShieldAlert, badge: "Live" }],
+    },
+  ],
+};
+
 export function isActive(pathname: string, item: NavItem) {
   if (item.exact) return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);

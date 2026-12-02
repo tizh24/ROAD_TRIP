@@ -44,5 +44,6 @@ export function buildLoginUrl(requestUrl: URL, sessionExpired: boolean) {
 export function homePathForRole(role: string | undefined | null) {
   if (role === "ADMIN") return "/admin";
   if (role === "PARTNER") return "/partner";
+  if (role === "MODERATOR") return "/admin/moderation";
   return "/dashboard";
 }

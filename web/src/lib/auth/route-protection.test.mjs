@@ -75,6 +75,6 @@ test("each role lands in its own area after sign-in", () => {
   assert.equal(homePathForRole("ADMIN"), "/admin");
   assert.equal(homePathForRole("PARTNER"), "/partner");
   assert.equal(homePathForRole("USER"), "/dashboard");
-  assert.equal(homePathForRole("MODERATOR"), "/dashboard");
+  assert.equal(homePathForRole("MODERATOR"), "/admin/moderation");
   assert.equal(homePathForRole(undefined), "/dashboard");
 });
