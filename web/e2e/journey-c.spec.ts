@@ -132,8 +132,9 @@ test.describe("Journey C — controlled collaboration", () => {
       .click();
     expect((await removalResponse).ok()).toBe(true);
     await memberPage.reload();
+    // A removed member is no longer a member, so the gateway may conceal the trip (404) instead of answering 403.
     await expect(
-      memberPage.getByText("Bạn không có quyền truy cập"),
+      memberPage.getByText(/Bạn không có quyền truy cập|Không tìm thấy chuyến đi/),
     ).toBeVisible();
     await owner.close();
     await member.close();
